@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quán Cây Đề - Tính Tiền & VietQR</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome cho icon trực quan -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f3f4f6;
+      overscroll-behavior-y: none;
+    }
+    /* Ẩn thanh cuộn cho các dải tab ngang nhưng vẫn vuốt mượt */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Hiệu ứng nhấn nút trên mobile */
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased select-none">
+
+  <!-- Khung ứng dụng mô phỏng giao diện Mobile chuẩn trên mọi màn hình -->
+  <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl relative flex flex-col pb-36">
+
+    <!-- HEADER CỐ ĐỊNH PHÍA TRÊN -->
+    <header class="bg-emerald-800 text-white px-4 pt-3 pb-3.5 sticky top-0 z-30 shadow-md rounded-b-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-400 text-emerald-950 flex items-center justify-center font-extrabold text-xl shadow-inner">
+            <i class="fa-solid fa-beer-mug-empty"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg leading-tight tracking-tight">QUÁN CÂY ĐỀ</h1>
+            <p class="text-emerald-200 text-xs font-medium">Tính tiền thông minh & VietQR</p>
+          </div>
+        </div>
+        <!-- Nút làm mới bàn hiện tại -->
+        <button id="btnResetCart" onclick="confirmResetCart()" class="bg-emerald-700/80 hover:bg-emerald-600 text-emerald-100 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 btn-press transition">
+          <i class="fa-solid fa-rotate-right"></i> Làm mới
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- TAB 1: TÍNH BILL (MÀN HÌNH CHÍNH)          -->
+    <!-- ========================================== -->
+    <main id="tab-bill" class="flex-1 px-3.5 pt-3 space-y-3">
+
+      <!-- Chọn bàn & Nút chụp ảnh AI -->
+      <div class="grid grid-cols-12 gap-2.5 items-stretch">
+        <!-- Chọn bàn -->
+        <div class="col-span-5 bg-white p-2.5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-center">
+          <label for="tableSelect" class="text-[11px] font-bold uppercase text-slate-400 tracking-wider mb-0.5">Vị trí khách</label>
+          <div class="relative flex items-center">
+            <select id="tableSelect" class="w-full font-bold text-emerald-900 text-sm bg-transparent appearance-none pr-6 focus:outline-none cursor-pointer">
+              <option value="Bàn 1">Bàn 1</option>
+              <option value="Bàn 2">Bàn 2</option>
+              <option value="Bàn 3">Bàn 3</option>
+              <option value="Bàn 4">Bàn 4</option>
+              <option value="Bàn 5">Bàn 5</option>
+              <option value="Bàn 6">Bàn 6</option>
+              <option value="Bàn 7">Bàn 7</option>
+              <option value="Bàn 8">Bàn 8</option>
+              <option value="Bàn 9">Bàn 9</option>
+              <option value="Bàn 10">Bàn 10</option>
+              <option value="Bàn 11">Bàn 11</option>
+              <option value="Bàn 12">Bàn 12</option>
+              <option value="Bàn 13">Bàn 13</option>
+              <option value="Bàn 14">Bàn 14</option>
+              <option value="Bàn 15">Bàn 15</option>
+              <option value="Mang về">Khách Mang Về</option>
+            </select>
+            <i class="fa-solid fa-chevron-down text-xs text-emerald-700 absolute right-1 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <!-- Nút Chụp / Tải ảnh Bill AI -->
+        <div class="col-span-7">
+          <input type="file" id="billImageInput" accept="image/*" class="hidden" onchange="handleBillImageUpload(event)" />
+          <button onclick="document.getElementById('billImageInput').click()" class="w-full h-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-emerald-950 font-extrabold rounded-2xl px-3 py-2.5 shadow-sm border border-amber-300 flex items-center justify-center gap-2.5 btn-press transition">
+            <div class="w-8 h-8 rounded-full bg-emerald-950/10 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-camera"></i>
+            </div>
+            <div class="text-left leading-tight">
+              <div class="text-sm">Quét ảnh Bill AI</div>
+              <div class="text-[11px] font-semibold text-emerald-900/80">Tự đọc chữ & cộng dồn</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung hiển thị kết quả phân tích / cảnh báo từ AI (ẩn mặc định) -->
+      <div id="aiAlertBox" class="hidden rounded-2xl p-3.5 border shadow-sm space-y-2 transition-all">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2 font-bold text-sm" id="aiAlertTitle">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>Lưu ý từ AI đọc hóa đơn</span>
+          </div>
+          <button onclick="closeAiAlert()" class="text-slate-400 hover:text-slate-600 p-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="aiAlertContent" class="text-xs space-y-1.5 leading-relaxed"></div>
+      </div>
+
+      <!-- Tìm kiếm & Bộ lọc danh mục -->
+      <div class="space-y-2">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+          <input type="text" id="searchInput" oninput="renderMenuItems()" placeholder="Tìm nhanh món (VD: cốc, đậu, BĐa, Tlong...)" class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-8 py-2.5 text-sm font-medium focus:outline-none focus:border-emerald-600 shadow-sm" />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Tabs lọc nhóm món -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5" id="categoryTabs">
+          <button onclick="setCategory('all')" data-cat="all" class="cat-btn active bg-emerald-800 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm transition">
+            Tất cả
+          </button>
+          <button onclick="setCategory('drink')" data-cat="drink" class="cat-btn bg-white text-slate-600 border border-slate-200 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition">
+            🍺 Đồ uống
+          </button>
+          <button onclick="setCategory('food')" data-cat="food" class="cat-btn bg-white text-slate-600 border border-slate-200 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition">
+            🥜 Đồ nhắm & Ăn
+          </button>
+          <button onclick="setCategory('smoke')" data-cat="smoke" class="cat-btn bg-white text-slate-600 border border-slate-200 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition">
+            🚬 Thuốc lá
+          </button>
+        </div>
+      </div>
+
+      <!-- Danh sách các món để bấm tính tiền -->
+      <div id="menuItemsList" class="space-y-2.5 pb-6">
+        <!-- Render động bằng JavaScript -->
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: QUẢN LÝ BẢNG GIÁ (MENU ĐỘNG)        -->
+    <!-- ========================================== -->
+    <main id="tab-price" class="hidden flex-1 px-3.5 pt-3 space-y-3 pb-10">
+      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-base text-slate-800">Bảng giá Quán Cây Đề</h2>
+          <p class="text-xs text-slate-500">Chạm vào món để sửa giá hoặc từ viết tắt</p>
+        </div>
+        <button onclick="openItemModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 btn-press">
+          <i class="fa-solid fa-plus"></i> Thêm món
+        </button>
+      </div>
+
+      <!-- Danh sách chỉnh sửa giá -->
+      <div id="priceManageList" class="space-y-2">
+        <!-- Render động bằng JS -->
+      </div>
+
+      <div class="pt-4 text-center">
+        <button onclick="resetDefaultMenu()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 border border-rose-200 px-4 py-2.5 rounded-xl btn-press">
+          <i class="fa-solid fa-arrow-rotate-left mr-1"></i> Khôi phục bảng giá gốc ban đầu
+        </button>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: CÀI ĐẶT VIETQR & LỊCH SỬ DOANH THU  -->
+    <!-- ========================================== -->
+    <main id="tab-settings" class="hidden flex-1 px-3.5 pt-3 space-y-4 pb-10">
+
+      <!-- Card cài đặt tài khoản ngân hàng nhận tiền -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-base">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-sm text-slate-800">Tài khoản nhận VietQR</h2>
+            <p class="text-[11px] text-slate-500">Tự động tạo mã QR kèm đúng số tiền bill</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ngân hàng thụ hưởng</label>
+            <select id="bankIdInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600">
+              <option value="">-- Chọn ngân hàng --</option>
+              <option value="MB">MB Bank (Quân Đội)</option>
+              <option value="VCB">Vietcombank</option>
+              <option value="TCB">Techcombank</option>
+              <option value="BIDV">BIDV</option>
+              <option value="ICB">VietinBank</option>
+              <option value="VBA">Agribank</option>
+              <option value="VPB">VPBank</option>
+              <option value="ACB">ACB (Á Châu)</option>
+              <option value="TPB">TPBank</option>
+              <option value="STB">Sacombank</option>
+              <option value="VIB">VIB</option>
+              <option value="HDB">HDBank</option>
+              <option value="SHB">SHB</option>
+              <option value="MSB">MSB</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Số tài khoản</label>
+            <input type="text" id="accountNoInput" inputmode="numeric" placeholder="Ví dụ: 0982702599" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tên chủ tài khoản (Không dấu)</label>
+            <input type="text" id="accountNameInput" placeholder="Ví dụ: NGUYEN VAN A" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold uppercase focus:outline-none focus:border-emerald-600" />
+          </div>
+
+          <button onclick="saveBankSettings()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-3 rounded-xl shadow-sm btn-press transition">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Lưu thông tin ngân hàng
+          </button>
+        </div>
+      </div>
+
+      <!-- Card cài đặt Gemini API Key để dùng AI đọc bill khi chạy trên GitHub Pages -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-sm text-slate-800">Cấu hình AI đọc Bill (GitHub)</h2>
+            <p class="text-[11px] text-slate-500">Nhập Gemini API Key để quét ảnh trên web riêng</p>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key</label>
+            <input type="password" id="geminiApiKeyInput" placeholder="Dán mã AIzaSy... vào đây" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+            <p class="text-[11px] text-slate-400 mt-1">Lấy miễn phí tại <b>aistudio.google.com</b>. Key chỉ lưu trên trình duyệt máy này.</p>
+          </div>
+
+          <button onclick="saveApiKeySettings()" class="w-full bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-sm py-2.5 rounded-xl shadow-sm btn-press transition">
+            <i class="fa-solid fa-key mr-1.5"></i> Lưu Gemini API Key
+          </button>
+        </div>
+      </div>
+
+      <!-- Thống kê doanh thu trong ngày -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div>
+            <h2 class="font-extrabold text-sm text-slate-800">Lịch sử hóa đơn đã chốt</h2>
+            <p class="text-[11px] text-slate-500">Tổng hợp doanh thu lưu trên máy</p>
+          </div>
+          <button onclick="clearHistory()" class="text-xs font-semibold text-rose-500 hover:text-rose-600">
+            Xóa lịch sử
+          </button>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-emerald-700 font-semibold">Tổng doanh thu đã lưu</div>
+            <div class="text-xs text-emerald-600 mt-0.5"><span id="historyCount">0</span> hóa đơn</div>
+          </div>
+          <div id="totalRevenueDisplay" class="text-xl font-extrabold text-emerald-900">0đ</div>
+        </div>
+
+        <div id="historyList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+          <!-- Render động lịch sử bill -->
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- THANH TÓM TẮT TIỀN NỔI PHÍA TRÊN MENU DƯỚI -->
+    <!-- ========================================== -->
+    <div id="stickyCheckoutBar" class="fixed bottom-[64px] left-0 right-0 max-w-md mx-auto px-3 pb-2 z-20 pointer-events-none">
+      <div class="bg-emerald-900 text-white rounded-2xl p-3 shadow-xl border border-emerald-700 flex items-center justify-between pointer-events-auto">
+        <div onclick="openCheckoutModal()" class="cursor-pointer flex-1">
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-400 text-emerald-950 text-[11px] font-extrabold px-2 py-0.5 rounded-md" id="cartTotalItemsBadge">0 món</span>
+            <span class="text-xs text-emerald-200 font-medium" id="cartTableLabel">Bàn 1</span>
+          </div>
+          <div class="text-xl font-extrabold text-amber-300 tracking-tight mt-0.5" id="cartTotalMoney">0đ</div>
+        </div>
+        <button onclick="openCheckoutModal()" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-sm px-4 py-3 rounded-xl shadow-md flex items-center gap-2 btn-press transition">
+          <span>Thanh toán</span>
+          <i class="fa-solid fa-qrcode text-base"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG (BOTTOM NAV)    -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 h-[64px] grid grid-cols-3 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+      <button onclick="switchTab('bill')" id="nav-bill" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-800 font-bold">
+        <i class="fa-solid fa-calculator text-lg"></i>
+        <span class="text-[11px]">Tính Bill</span>
+      </button>
+      <button onclick="switchTab('price')" id="nav-price" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+        <i class="fa-solid fa-tags text-lg"></i>
+        <span class="text-[11px]">Bảng giá</span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium">
+        <i class="fa-solid fa-qrcode text-lg"></i>
+        <span class="text-[11px]">QR & Lịch sử</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 1: THANH TOÁN & XUẤT MÃ VIETQR       -->
+  <!-- ========================================== -->
+  <div id="checkoutModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-slide-up">
+      <!-- Header Modal -->
+      <div class="bg-emerald-800 text-white px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base">Chi tiết thanh toán</h3>
+          <p class="text-xs text-emerald-200" id="modalTableInfo">Bàn 1 • Quán Cây Đề</p>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-emerald-700/80 flex items-center justify-center text-white hover:bg-emerald-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Nội dung cuộn của Modal -->
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <!-- Bảng chi tiết từng món -->
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80">
+          <div class="text-xs font-bold uppercase text-slate-400 mb-2 flex justify-between">
+            <span>Món đã gọi</span>
+            <span>Thành tiền</span>
+          </div>
+          <div id="checkoutItemsList" class="divide-y divide-slate-200/70 text-sm">
+            <!-- Render bằng JS -->
+          </div>
+          <div class="border-t-2 border-dashed border-slate-300 mt-2.5 pt-2.5 flex items-center justify-between">
+            <span class="font-extrabold text-slate-700">TỔNG CỘNG</span>
+            <span id="checkoutGrandTotal" class="text-2xl font-extrabold text-emerald-800">0đ</span>
+          </div>
+        </div>
+
+        <!-- Khu vực Mã QR Chuyển Khoản -->
+        <div id="qrSection" class="bg-white rounded-2xl border-2 border-emerald-600/30 p-3.5 text-center space-y-2 shadow-sm">
+          <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">Quét mã VietQR để thanh toán</div>
+
+          <!-- Khung ảnh QR -->
+          <div id="qrImageContainer" class="flex flex-col items-center justify-center min-h-[210px] bg-slate-50 rounded-xl p-2">
+            <img id="vietQrImg" src="" alt="Mã VietQR thanh toán" class="max-h-56 w-auto rounded-lg shadow-xs hidden" />
+            <div id="qrMissingNotice" class="hidden space-y-2 p-3">
+              <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-building-columns"></i>
+              </div>
+              <p class="text-xs text-slate-600 font-medium">Bạn chưa cài đặt số tài khoản ngân hàng của quán để tạo mã QR tự động.</p>
+              <button onclick="goToBankSettings()" class="bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                Cài đặt tài khoản ngay
+              </button>
+            </div>
+          </div>
+
+          <div id="qrBankCaption" class="text-[11px] text-slate-500 font-medium"></div>
+        </div>
+      </div>
+
+      <!-- Footer nút hành động -->
+      <div class="p-3.5 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2.5">
+        <button onclick="closeCheckoutModal()" class="bg-white border border-slate-300 text-slate-700 font-bold text-sm py-3 rounded-xl btn-press">
+          Quay lại sửa
+        </button>
+        <button onclick="completeAndSaveOrder()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-sm py-3 rounded-xl shadow-md flex items-center justify-center gap-1.5 btn-press">
+          <i class="fa-solid fa-check-circle"></i> Hoàn tất & Lưu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 2: THÊM / SỬA MÓN TRONG BẢNG GIÁ     -->
+  <!-- ========================================== -->
+  <div id="itemEditModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 id="itemModalTitle" class="font-extrabold text-base text-slate-800">Sửa thông tin món</h3>
+        <button onclick="closeItemModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="editItemId" />
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tên món *</label>
+          <input type="text" id="editItemName" placeholder="Ví dụ: Đậu, Cốc bia, Nem..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Đơn giá (VNĐ) *</label>
+            <input type="number" id="editItemPrice" inputmode="numeric" placeholder="35000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-emerald-800 focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Đơn vị tính</label>
+            <input type="text" id="editItemUnit" placeholder="đĩa, cốc, bao..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nhóm hàng</label>
+          <select id="editItemCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600">
+            <option value="drink">Đồ uống</option>
+            <option value="food">Đồ nhắm & Đồ ăn</option>
+            <option value="smoke">Thuốc lá</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Từ viết tắt trên giấy (để AI nhận diện)</label>
+          <input type="text" id="editItemAliases" placeholder="Ví dụ: BĐa, bánh đa, bda" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-emerald-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Ghi chú phụ (nếu có)</label>
+          <input type="text" id="editItemNote" placeholder="Ví dụ: 35k/chục" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-emerald-600" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button id="btnDeleteItem" onclick="deleteCurrentItem()" class="hidden bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs px-3.5 py-3 rounded-xl btn-press">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+        <button onclick="closeItemModal()" class="flex-1 bg-slate-100 text-slate-700 font-bold text-sm py-3 rounded-xl btn-press">
+          Hủy
+        </button>
+        <button onclick="saveMenuItem()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-3 rounded-xl shadow-sm btn-press">
+          Lưu món
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 3: NHẬP SỐ LƯỢNG NHANH BẰNG BÀN PHÍM  -->
+  <!-- ========================================== -->
+  <div id="qtyInputModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-4 shadow-2xl space-y-3 text-center">
+      <h3 id="qtyModalItemName" class="font-extrabold text-base text-slate-800">Nhập số lượng</h3>
+      <p id="qtyModalItemUnit" class="text-xs text-slate-500">Đơn giá: 9.000đ / cốc</p>
+
+      <input type="number" id="qtyDirectInput" inputmode="numeric" min="0" class="w-full text-center text-3xl font-extrabold text-emerald-800 bg-slate-50 border-2 border-emerald-600 rounded-2xl py-3 focus:outline-none" />
+
+      <!-- Các nút chọn nhanh số lượng lớn hay dùng -->
+      <div class="grid grid-cols-4 gap-1.5 pt-1">
+        <button onclick="setQuickQty(10)" class="bg-slate-100 hover:bg-slate-200 font-bold text-xs py-2 rounded-lg text-slate-700">10</button>
+        <button onclick="setQuickQty(20)" class="bg-slate-100 hover:bg-slate-200 font-bold text-xs py-2 rounded-lg text-slate-700">20</button>
+        <button onclick="setQuickQty(30)" class="bg-slate-100 hover:bg-slate-200 font-bold text-xs py-2 rounded-lg text-slate-700">30</button>
+        <button onclick="setQuickQty(0)" class="bg-rose-50 hover:bg-rose-100 font-bold text-xs py-2 rounded-lg text-rose-600">Xóa (0)</button>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeQtyModal()" class="flex-1 bg-slate-100 text-slate-700 font-bold text-sm py-2.5 rounded-xl">Hủy</button>
+        <button onclick="confirmDirectQty()" class="flex-1 bg-emerald-700 text-white font-bold text-sm py-2.5 rounded-xl">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MÀN HÌNH LOADING KHI AI ĐANG ĐỌC ẢNH BILL  -->
+  <!-- ========================================== -->
+  <div id="aiLoadingOverlay" class="hidden fixed inset-0 bg-emerald-950/80 backdrop-blur-xs z-50 flex flex-col items-center justify-center p-6 text-center text-white">
+    <div class="w-16 h-16 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <h3 class="font-extrabold text-lg text-amber-300">AI đang đọc hóa đơn viết tay...</h3>
+    <p class="text-xs text-emerald-100 mt-1.5 max-w-xs leading-relaxed">Đang bóc tách các phép cộng dồn (3+4+4...), chữ viết tắt (BĐa, Tlong) và đối chiếu bảng giá Quán Cây Đề.</p>
+  </div>
+
+  <!-- TOAST THÔNG BÁO NHANH (THAY THẾ ALERT) -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+    <div id="toastMessage" class="bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <i class="fa-solid fa-circle-check text-amber-400"></i>
+      <span id="toastText">Đã lưu thành công!</span>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT XỬ LÝ LOGIC & GEMINI AI OCR     -->
+  <!-- ========================================== -->
+  <script>
+    // 1. DỮ LIỆU BẢNG GIÁ MẶC ĐỊNH CỦA QUÁN CÂY ĐỀ
+    const DEFAULT_MENU = [
+      // Nhóm Đồ uống
+      { id: 'coc', name: 'Cốc (Cốc bia)', price: 9000, unit: 'cốc', category: 'drink', aliases: ['cốc', 'coc', 'bia', 'cốc bia'], note: '' },
+      { id: 'ca', name: 'Ca (Ca bia)', price: 50000, unit: 'ca', category: 'drink', aliases: ['ca', 'ca bia'], note: '' },
+      { id: 'bia_hoi', name: 'Bia hơi', price: 22000, unit: 'lít', category: 'drink', aliases: ['bia hơi', 'bia hoi', 'lít'], note: '' },
+      { id: 'chai_trang', name: 'Chai trắng', price: 22000, unit: 'chai', category: 'drink', aliases: ['chai trắng', 'chai trang', 'trắng'], note: '' },
+      { id: 'chai_xanh', name: 'Chai xanh', price: 20000, unit: 'chai', category: 'drink', aliases: ['chai xanh', 'xanh'], note: '' },
+      { id: 'sai_gon', name: 'Sài gòn', price: 25000, unit: 'chai', category: 'drink', aliases: ['sài gòn', 'sai gon', 'sg'], note: '' },
+      { id: 'nuoc_ngot', name: 'Nước ngọt', price: 10000, unit: 'lon', category: 'drink', aliases: ['nước ngọt', 'nuoc ngot', 'coca', 'pepsi', 'bò húc không'], note: 'Các loại nước ngọt chung' },
+      { id: 'bo_huc', name: 'Bò húc', price: 15000, unit: 'lon', category: 'drink', aliases: ['bò húc', 'bo huc', 'redbull'], note: '' },
+
+      // Nhóm Đồ nhắm & Đồ ăn
+      { id: 'dau', name: 'Đậu', price: 35000, unit: 'đĩa', category: 'food', aliases: ['đậu', 'dau', 'đậu rán'], note: '' },
+      { id: 'lac', name: 'Lạc', price: 10000, unit: 'đĩa', category: 'food', aliases: ['lạc', 'lac', 'lạc rang'], note: '' },
+      { id: 'trung', name: 'Trứng (Trứng cút)', price: 1700, unit: 'quả', category: 'food', aliases: ['trứng', 'trung', 'trứng cút'], note: '30 quả = 51.000đ' },
+      { id: 'nem', name: 'Nem (Nem chua thường)', price: 3500, unit: 'cái', category: 'food', aliases: ['nem', 'nem chua'], note: '35k / chục' },
+      { id: 'nem_gieng', name: 'Nem giềng', price: 75000, unit: 'cái', category: 'food', aliases: ['nem giềng', 'nem gieng', 'giềng'], note: '' },
+      { id: 'nem_boc', name: 'Nem bốc', price: 20000, unit: 'suất', category: 'food', aliases: ['nem bốc', 'nem boc'], note: '' },
+      { id: 'gio', name: 'Giò', price: 7500, unit: 'cái', category: 'food', aliases: ['giò', 'gio'], note: '75k / chục' },
+      { id: 'banh_da', name: 'Bánh đa (BĐa)', price: 10000, unit: 'cái', category: 'food', aliases: ['bánh đa', 'banh da', 'bđa', 'bda'], note: '' },
+
+      // Nhóm Thuốc lá
+      { id: 'tlong', name: 'Tlong (Thăng Long mềm)', price: 17000, unit: 'bao', category: 'smoke', aliases: ['tlong', 'thăng long', 'thang long', 'thăng long mềm'], note: '' },
+      { id: 'tlong_det', name: 'Thăng Long dẹt', price: 17000, unit: 'bao', category: 'smoke', aliases: ['thăng long dẹt', 'thang long det', 'tlong dẹt', 'dẹt'], note: '' }
+    ];
+
+    // Trạng thái toàn cục của ứng dụng
+    let menuItems = [];
+    let cart = {}; // Dạng { itemId: quantity }
+    let currentCategory = 'all';
+    let bankSettings = { bankId: '', accountNo: '', accountName: '' };
+    let customApiKey = '';
+    let orderHistory = [];
+    let activeQtyItemId = null;
+    let lastAiMatchedItems = []; // Lưu chi tiết từng token số AI đọc được để cho phép chạm sửa nhanh
+    let lastAiUnclearNotes = [];
+    let lastAiUnknownItems = [];
+
+    // Khởi tạo ứng dụng khi tải trang
+    window.onload = function () {
+      loadFromStorage();
+      renderMenuItems();
+      renderPriceManageList();
+      populateBankForm();
+      renderHistory();
+      updateCartSummary();
+
+      // Lắng nghe sự kiện đổi bàn
+      document.getElementById('tableSelect').addEventListener('change', (e) => {
+        document.getElementById('cartTableLabel').textContent = e.target.value;
+      });
+    };
+
+    // 2. QUẢN LÝ LOCALSTORAGE
+    function loadFromStorage() {
+      try {
+        const savedMenu = localStorage.getItem('cayde_menu_v1');
+        menuItems = savedMenu ? JSON.parse(savedMenu) : JSON.parse(JSON.stringify(DEFAULT_MENU));
+
+        const savedBank = localStorage.getItem('cayde_bank_v1');
+        if (savedBank) bankSettings = JSON.parse(savedBank);
+
+        const savedApiKey = localStorage.getItem('cayde_gemini_key_v1');
+        if (savedApiKey) customApiKey = savedApiKey;
+
+        const savedHistory = localStorage.getItem('cayde_history_v1');
+        if (savedHistory) orderHistory = JSON.parse(savedHistory);
+      } catch (e) {
+        menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU));
+      }
+    }
+
+    function saveMenuToStorage() {
+      localStorage.setItem('cayde_menu_v1', JSON.stringify(menuItems));
+    }
+
+    // Định dạng tiền tệ VNĐ
+    function formatVND(amount) {
+      return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
+    }
+
+    // Hiển thị thông báo Toast nhỏ gọn
+    let toastTimeout;
+    function showToast(msg, isWarning = false) {
+      const container = document.getElementById('toastContainer');
+      const textEl = document.getElementById('toastText');
+      const iconEl = container.querySelector('i');
+
+      textEl.textContent = msg;
+      iconEl.className = isWarning
+        ? 'fa-solid fa-triangle-exclamation text-amber-400'
+        : 'fa-solid fa-circle-check text-emerald-400';
+
+      container.classList.remove('opacity-0', '-translate-y-2');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    // 3. ĐIỀU HƯỚNG 3 TAB DƯỚI CÙNG
+    function switchTab(tabName) {
+      ['bill', 'price', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.classList.remove('text-emerald-800', 'font-bold');
+        navBtn.classList.add('text-slate-400', 'font-medium');
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.remove('text-slate-400', 'font-medium');
+      activeNav.classList.add('text-emerald-800', 'font-bold');
+
+      // Chỉ hiện thanh tổng tiền nổi ở Tab Tính Bill
+      const stickyBar = document.getElementById('stickyCheckoutBar');
+      if (tabName === 'bill') {
+        stickyBar.classList.remove('hidden');
+        renderMenuItems();
+      } else {
+        stickyBar.classList.add('hidden');
+      }
+
+      if (tabName === 'price') renderPriceManageList();
+      if (tabName === 'settings') renderHistory();
+    }
+
+    // 4. LOGIC TAB 1: TÍNH BILL & GIỎ HÀNG
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn active bg-emerald-800 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm transition';
+        } else {
+          btn.className = 'cat-btn bg-white text-slate-600 border border-slate-200 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition';
+        }
+      });
+      renderMenuItems();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderMenuItems();
+    }
+
+    function renderMenuItems() {
+      const listEl = document.getElementById('menuItemsList');
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearchBtn');
+
+      if (keyword.length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      const filtered = menuItems.filter(item => {
+        const matchCat = currentCategory === 'all' || item.category === currentCategory;
+        const matchKey = !keyword ||
+          item.name.toLowerCase().includes(keyword) ||
+          (item.aliases && item.aliases.some(a => a.toLowerCase().includes(keyword)));
+        return matchCat && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 bg-white rounded-2xl border border-slate-200 p-4">
+            <p class="text-sm text-slate-500 font-medium">Không tìm thấy món phù hợp.</p>
+            <button onclick="switchTab('price'); openItemModal();" class="mt-2 text-xs font-bold text-emerald-700 underline">+ Thêm món mới vào bảng giá</button>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        const isSelected = qty > 0;
+        const cardBorder = isSelected ? 'border-emerald-600 bg-emerald-50/40 ring-1 ring-emerald-600/20' : 'border-slate-200/90 bg-white';
+
+        return `
+          <div class="rounded-2xl p-3 border ${cardBorder} shadow-xs flex items-center justify-between gap-2 transition">
+            <!-- Thông tin món -->
+            <div class="flex-1 min-w-0" onclick="updateQty('${item.id}', 1)">
+              <div class="flex items-center gap-1.5">
+                <h3 class="font-bold text-sm text-slate-800 truncate">${item.name}</h3>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="text-sm font-extrabold text-emerald-700">${formatVND(item.price)}</span>
+                <span class="text-[11px] text-slate-400 font-medium">/ ${item.unit}</span>
+              </div>
+              ${item.note ? `<p class="text-[11px] text-amber-700 font-medium mt-0.5">${item.note}</p>` : ''}
+            </div>
+
+            <!-- Cụm nút tăng/giảm số lượng lớn, dễ bấm 1 tay -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${qty > 0 ? `
+                <button onclick="updateQty('${item.id}', -1)" class="w-10 h-10 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold text-base btn-press shadow-2xs">
+                  <i class="fa-solid fa-minus"></i>
+                </button>
+                <button onclick="openQtyModal('${item.id}')" class="min-w-[44px] h-10 px-2 rounded-xl bg-emerald-800 text-white font-extrabold text-base flex items-center justify-center shadow-xs btn-press" title="Chạm để nhập số lớn">
+                  ${qty}
+                </button>
+              ` : ''}
+              <button onclick="updateQty('${item.id}', 1)" class="w-10 h-10 rounded-xl ${qty > 0 ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'} hover:bg-emerald-700 hover:text-white flex items-center justify-center font-bold text-base btn-press transition">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateQty(itemId, delta) {
+      const current = cart[itemId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete cart[itemId];
+      } else {
+        cart[itemId] = next;
+      }
+      renderMenuItems();
+      updateCartSummary();
+    }
+
+    // Nhập số lượng trực tiếp (hữu ích khi gọi 30 trứng, 37 cốc bia)
+    function openQtyModal(itemId) {
+      const item = menuItems.find(i => i.id === itemId);
+      if (!item) return;
+      activeQtyItemId = itemId;
+      document.getElementById('qtyModalItemName').textContent = item.name;
+      document.getElementById('qtyModalItemUnit').textContent = `Đơn giá: ${formatVND(item.price)} / ${item.unit}`;
+      const input = document.getElementById('qtyDirectInput');
+      input.value = cart[itemId] || 1;
+      document.getElementById('qtyInputModal').classList.remove('hidden');
+      setTimeout(() => { input.focus(); input.select(); }, 100);
+    }
+
+    function setQuickQty(val) {
+      document.getElementById('qtyDirectInput').value = val;
+    }
+
+    function confirmDirectQty() {
+      if (!activeQtyItemId) return;
+      const val = parseInt(document.getElementById('qtyDirectInput').value, 10);
+      if (isNaN(val) || val <= 0) {
+        delete cart[activeQtyItemId];
+      } else {
+        cart[activeQtyItemId] = val;
+      }
+      closeQtyModal();
+      renderMenuItems();
+      updateCartSummary();
+    }
+
+    function closeQtyModal() {
+      document.getElementById('qtyInputModal').classList.add('hidden');
+      activeQtyItemId = null;
+    }
+
+    function updateCartSummary() {
+      let totalMoney = 0;
+      let totalCount = 0;
+
+      Object.entries(cart).forEach(([id, qty]) => {
+        const item = menuItems.find(i => i.id === id);
+        if (item && qty > 0) {
+          totalMoney += item.price * qty;
+          totalCount += qty;
+        }
+      });
+
+      document.getElementById('cartTotalItemsBadge').textContent = `${totalCount} món`;
+      document.getElementById('cartTotalMoney').textContent = formatVND(totalMoney);
+    }
+
+    // Làm mới bàn hiện tại (không dùng confirm() gốc trình duyệt)
+    let resetConfirmState = false;
+    let resetTimer;
+    function confirmResetCart() {
+      if (Object.keys(cart).length === 0) {
+        closeAiAlert();
+        showToast('Bàn đang trống sẵn rồi!');
+        return;
+      }
+      const btn = document.getElementById('btnResetCart');
+      if (!resetConfirmState) {
+        resetConfirmState = true;
+        btn.innerHTML = `<i class="fa-solid fa-check"></i> Bấm lần nữa để xóa`;
+        btn.classList.replace('bg-emerald-700/80', 'bg-rose-600');
+        resetTimer = setTimeout(() => {
+          resetConfirmState = false;
+          btn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> Làm mới`;
+          btn.classList.replace('bg-rose-600', 'bg-emerald-700/80');
+        }, 3000);
+      } else {
+        clearTimeout(resetTimer);
+        resetConfirmState = false;
+        btn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> Làm mới`;
+        btn.classList.replace('bg-rose-600', 'bg-emerald-700/80');
+        cart = {};
+        closeAiAlert();
+        renderMenuItems();
+        updateCartSummary();
+        showToast('Đã làm mới hóa đơn!');
+      }
+    }
+
+    // 5. TÍCH HỢP GEMINI AI ĐỌC HÓA ĐƠN VIẾT TAY TỪ ẢNH
+    async function handleBillImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      // Reset input để có thể chọn lại cùng 1 ảnh nếu muốn
+      event.target.value = '';
+
+      const loadingEl = document.getElementById('aiLoadingOverlay');
+      loadingEl.classList.remove('hidden');
+
+      try {
+        const base64Data = await fileToBase64(file);
+        const mimeType = file.type || 'image/jpeg';
+
+        // Chuẩn bị danh sách menu hiện tại gửi cho AI đối chiếu chính xác
+        const menuContext = menuItems.map(m => ({
+          id: m.id,
+          name: m.name,
+          unit: m.unit,
+          aliases: m.aliases || []
+        }));
+
+        const systemPrompt = `Bạn là trợ lý thu ngân chuyên nghiệp của "Quán Cây Đề" (quán bia hơi & đồ nhậu bình dân Việt Nam).
+Nhiệm vụ của bạn là đọc ảnh hóa đơn viết tay bằng bút bi trên giấy kẻ ngang.
+Đặc điểm hóa đơn của quán:
+- Các món thường gọi thêm nhiều lượt sẽ được ghi phép cộng dồn qua nhiều dòng, ví dụ: "3+3+3+1" hoặc "3+4+4+1 + 4+4+1+2". Bạn PHẢI bóc tách từng con số hạng (tokens) và cộng chính xác.
+- Các từ viết tắt phổ biến: "Cốc" = Cốc bia, "BĐa" = Bánh đa, "Tlong" = Thuốc Thăng Long mềm.
+- Đối chiếu từng dòng món đọc được với danh sách menu JSON được cung cấp dưới đây để trả về đúng "menuId".
+- QUAN TRỌNG VỀ ĐỘ CHẮC CHẮN: Với MỖI con số trong phép cộng (mảng "tokens"), hãy đánh giá độ rõ nét:
+  + Nếu con số viết rõ ràng, không bị gạch xóa, không viết đè: đặt "confident": true.
+  + Nếu con số bị gạch xóa, viết đè lên nhau, mờ nhòe, mất nét, hoặc nhập nhèm dễ nhầm (ví dụ số 3 giống số 4, số 1 giống số 4, số 2 giống số 7...): BẮT BUỘC đặt "confident": false và giải thích ngắn gọn lý do vào "unclearNotes".
+- Nếu trên hóa đơn có món lạ không khớp với bất kỳ món nào trong menu được cung cấp, hãy đưa vào danh sách "unknownItems" kèm số lượng đọc được.
+
+Danh sách Menu hiện tại của quán:
+${JSON.stringify(menuContext)}`;
+
+        const payload = {
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: "Hãy đọc chính xác từng mặt hàng, bóc tách từng con số cộng dồn kèm trạng thái rõ/mờ trong tờ hóa đơn viết tay này." },
+                {
+                  inlineData: {
+                    mimeType: mimeType,
+                    data: base64Data
+                  }
+                }
+              ]
+            }
+          ],
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                matchedItems: {
+                  type: "ARRAY",
+                  description: "Các món khớp với menu của quán",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      menuId: { type: "STRING", description: "ID của món trong menu" },
+                      rawText: { type: "STRING", description: "Chuỗi phép cộng gốc đọc được trên giấy" },
+                      tokens: {
+                        type: "ARRAY",
+                        description: "Danh sách từng con số hạng tạo nên tổng số lượng của món này",
+                        items: {
+                          type: "OBJECT",
+                          properties: {
+                            value: { type: "NUMBER", description: "Giá trị số đọc được" },
+                            confident: { type: "BOOLEAN", description: "True nếu số rõ ràng, False nếu mờ/gạch xóa/chưa chắc chắn" }
+                          },
+                          required: ["value", "confident"]
+                        }
+                      },
+                      quantity: { type: "NUMBER", description: "Tổng số lượng đã cộng từ các tokens" },
+                      isUncertain: { type: "BOOLEAN", description: "True nếu có bất kỳ số nào trong món này chưa chắc chắn" }
+                    },
+                    required: ["menuId", "rawText", "tokens", "quantity", "isUncertain"]
+                  }
+                },
+                unclearNotes: {
+                  type: "ARRAY",
+                  description: "Danh sách các cảnh báo ngắn gọn về số gạch xóa, khó đọc",
+                  items: { type: "STRING" }
+                },
+                unknownItems: {
+                  type: "ARRAY",
+                  description: "Các món viết trên giấy nhưng chưa có trong menu",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      name: { type: "STRING" },
+                      quantity: { type: "NUMBER" }
+                    },
+                    required: ["name", "quantity"]
+                  }
+                }
+              },
+              required: ["matchedItems", "unclearNotes", "unknownItems"]
+            }
+          }
+        };
+
+        const apiKey = customApiKey || "";
+        if (!apiKey) {
+          throw new Error('Chưa nhập Gemini API Key. Hãy vào tab "QR & Lịch sử" để dán API Key trước khi quét ảnh!');
+        }
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Lỗi kết nối AI (${response.status})`);
+        }
+
+        const result = await response.json();
+        const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!textResponse) {
+          throw new Error('AI không trả về dữ liệu hợp lệ.');
+        }
+
+        const parsedData = JSON.parse(textResponse);
+        applyAiScanResult(parsedData);
+      } catch (err) {
+        console.error('AI OCR Error:', err);
+        showAiAlert('error', 'Không đọc được ảnh hóa đơn', `<p>Có lỗi xảy ra khi phân tích ảnh (${err.message}). Bạn hãy thử chụp lại rõ nét hơn hoặc nhập số lượng thủ công nhé!</p>`);
+      } finally {
+        loadingEl.classList.add('hidden');
+      }
+    }
+
+    // Chuyển đổi file ảnh sang chuỗi Base64 (có nén nhẹ để gửi nhanh trên mạng di động)
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement('canvas');
+            const maxDim = 1280;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve(dataUrl.split(',')[1]);
+          };
+          img.onerror = () => resolve(e.target.result.split(',')[1]);
+          img.src = e.target.result;
+        };
+        reader.onerror = (err) => reject(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Áp dụng kết quả AI vào giỏ hàng và hiển thị cảnh báo trực quan
+    function applyAiScanResult(data) {
+      cart = {}; // Làm mới giỏ hàng theo bill vừa chụp
+      lastAiMatchedItems = Array.isArray(data.matchedItems) ? data.matchedItems : [];
+      lastAiUnclearNotes = Array.isArray(data.unclearNotes) ? data.unclearNotes : [];
+      lastAiUnknownItems = Array.isArray(data.unknownItems) ? data.unknownItems : [];
+
+      lastAiMatchedItems.forEach(m => {
+        const menuObj = menuItems.find(item => item.id === m.menuId);
+        // Tính lại tổng từ mảng tokens nếu có để đảm bảo đồng bộ
+        if (Array.isArray(m.tokens) && m.tokens.length > 0) {
+          m.quantity = m.tokens.reduce((sum, t) => sum + (Number(t.value) || 0), 0);
+          m.isUncertain = m.tokens.some(t => !t.confident);
+        }
+        if (menuObj && m.quantity > 0) {
+          cart[menuObj.id] = (cart[menuObj.id] || 0) + m.quantity;
+        }
+      });
+
+      renderMenuItems();
+      updateCartSummary();
+      renderAiAlertFromState();
+    }
+
+    // Render khung kết quả AI đọc bill (Tách thẻ Cốc to rõ + tô đỏ số chưa chắc chắn)
+    function renderAiAlertFromState() {
+      const hasMatched = lastAiMatchedItems.length > 0;
+      const hasUnclearNotes = lastAiUnclearNotes.length > 0;
+      const hasUnknown = lastAiUnknownItems.length > 0;
+
+      if (!hasMatched && !hasUnclearNotes && !hasUnknown) {
+        showAiAlert('error', 'Không nhận diện được món nào', '<p>Ảnh hơi mờ hoặc chưa có chữ viết. Bạn hãy thử chụp lại thẳng góc nhé!</p>');
+        return;
+      }
+
+      let hasWarning = hasUnclearNotes || hasUnknown || lastAiMatchedItems.some(m => m.isUncertain);
+      let cocCardHtml = '';
+      let otherItemsHtml = [];
+
+      lastAiMatchedItems.forEach((m, itemIdx) => {
+        const menuObj = menuItems.find(item => item.id === m.menuId);
+        if (!menuObj) return;
+
+        const hasUncertainToken = m.isUncertain || (Array.isArray(m.tokens) && m.tokens.some(t => !t.confident));
+
+        // Render chuỗi các số hạng (tokens) với nút chạm sửa từng số & tô đỏ số chưa chắc chắn
+        const tokensHtml = (Array.isArray(m.tokens) && m.tokens.length > 0)
+          ? m.tokens.map((tok, tokIdx) => {
+              if (!tok.confident) {
+                return `<button onclick="editAiToken(${itemIdx}, ${tokIdx})" title="Số chưa rõ - Chạm để sửa lại" class="inline-flex items-center gap-0.5 text-red-600 font-extrabold bg-red-100 border border-red-400 px-2 py-0.5 rounded-lg underline decoration-wavy shadow-2xs btn-press">
+                  <span>${tok.value}</span><span class="text-[10px] font-black">?</span>
+                </button>`;
+              }
+              return `<button onclick="editAiToken(${itemIdx}, ${tokIdx})" title="Chạm để sửa số này" class="inline-flex items-center text-slate-800 font-bold bg-white/90 border border-slate-200 px-2 py-0.5 rounded-lg hover:border-emerald-500 btn-press">
+                ${tok.value}
+              </button>`;
+            }).join('<span class="text-slate-400 font-bold mx-0.5">+</span>')
+          : `<span class="${hasUncertainToken ? 'text-red-600 font-extrabold bg-red-100 px-1.5 py-0.5 rounded' : 'text-slate-600 font-semibold'}">${m.rawText || m.quantity}</span>`;
+
+        // 1. NẾU LÀ MÓN CỐC (CỐC BIA): HIỂN THỊ THẺ RIÊNG TO, RÕ RÀNG NỔI BẬT
+        if (menuObj.id === 'coc') {
+          const totalColorClass = hasUncertainToken
+            ? 'text-red-600 bg-red-50 border-red-300'
+            : 'text-emerald-900 bg-amber-300 border-amber-400';
+
+          cocCardHtml = `
+            <div class="my-2 rounded-2xl p-3.5 bg-white border-2 ${hasUncertainToken ? 'border-red-400 shadow-red-100' : 'border-emerald-600 shadow-emerald-100'} shadow-md space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-9 h-9 rounded-xl ${hasUncertainToken ? 'bg-red-100 text-red-600' : 'bg-emerald-800 text-amber-300'} flex items-center justify-center text-lg shadow-2xs">
+                    <i class="fa-solid fa-beer-mug-empty"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider ${hasUncertainToken ? 'text-red-600' : 'text-emerald-800'}">Cốc (Cốc bia)</div>
+                    <div class="text-[11px] text-slate-500 font-medium">${formatVND(menuObj.price)} / cốc</div>
+                  </div>
+                </div>
+
+                <!-- Tổng số cốc hiển thị CỠ LỚN (tô đỏ nếu có số chưa chắc chắn) -->
+                <div class="px-3.5 py-1.5 rounded-xl border-2 ${totalColorClass} text-right">
+                  <span class="text-2xl font-black tracking-tight leading-none">${m.quantity}</span>
+                  <span class="text-xs font-extrabold uppercase ml-1">CỐC</span>
+                </div>
+              </div>
+
+              <!-- Chi tiết từng lượt gọi (chạm trực tiếp vào từng số để sửa) -->
+              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-slate-500">Chi tiết lượt gọi (chạm số để sửa):</span>
+                  ${hasUncertainToken ? '<span class="text-[10px] font-extrabold text-red-600 bg-red-100 px-2 py-0.5 rounded-full animate-pulse">⚠️ Có số đỏ chưa rõ</span>' : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-y-1.5 text-base">
+                  ${tokensHtml}
+                  <span class="text-slate-400 font-bold mx-1.5">=</span>
+                  <span class="text-lg font-black ${hasUncertainToken ? 'text-red-600' : 'text-emerald-800'}">${m.quantity}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          // 2. CÁC MÓN KHÁC (ĐẬU, TRỨNG, LẠC, TLONG...)
+          const qtyHighlight = hasUncertainToken
+            ? `<span class="text-red-600 font-extrabold bg-red-100 border border-red-300 px-1.5 py-0.5 rounded text-sm underline decoration-wavy">${m.quantity} ${menuObj.unit} (?)</span>`
+            : `<span class="font-extrabold text-slate-900 text-sm">${m.quantity} ${menuObj.unit}</span>`;
+
+          otherItemsHtml.push(`
+            <li class="flex flex-wrap items-center justify-between gap-1.5 py-1 border-b border-slate-200/60 last:border-none">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-800">• ${menuObj.name}:</span>
+                ${qtyHighlight}
+              </div>
+              <div class="flex flex-wrap items-center gap-0.5 text-xs">
+                <span class="text-slate-400 mr-0.5">(</span>${tokensHtml}<span class="text-slate-400 ml-0.5">)</span>
+              </div>
+            </li>
+          `);
+        }
+      });
+
+      let warningHtml = '';
+
+      if (hasUnclearNotes) {
+        warningHtml += `<div class="mt-2 pt-2 border-t border-red-300/70 bg-red-50/80 rounded-xl p-2.5">
+          <div class="font-extrabold text-red-700 text-xs flex items-center gap-1">
+            <i class="fa-solid fa-eye"></i> Vị trí số màu đỏ cần kiểm tra lại trên giấy:
+          </div>
+          <ul class="list-disc pl-4 text-red-700 font-medium mt-1 space-y-0.5 text-xs">
+            ${lastAiUnclearNotes.map(n => `<li>${n}</li>`).join('')}
+          </ul>
+        </div>`;
+      }
+
+      if (hasUnknown) {
+        warningHtml += `<div class="mt-2 pt-2 border-t border-rose-300/60">
+          <div class="font-bold text-rose-800">🚨 Món lạ chưa có trong Bảng giá:</div>
+          <ul class="list-disc pl-4 text-rose-800 mt-0.5 space-y-0.5">
+            ${lastAiUnknownItems.map(u => `<li><b>${u.name}</b> (SL: <span class="text-red-600 font-extrabold">${u.quantity}</span>) — <button onclick="quickAddUnknown('${u.name.replace(/'/g, "\\'")}')" class="underline font-bold">Thêm giá ngay</button></li>`).join('')}
+          </ul>
+        </div>`;
+      }
+
+      const fullHtml = `
+        ${cocCardHtml}
+        ${otherItemsHtml.length > 0 ? `<ul class="space-y-0.5 text-slate-700 mt-1">${otherItemsHtml.join('')}</ul>` : ''}
+        ${warningHtml}
+      `;
+
+      showAiAlert(
+        hasWarning ? 'warning' : 'success',
+        hasWarning ? 'Đã đọc bill — Kiểm tra các số màu ĐỎ!' : 'AI đã đọc & cộng bill thành công!',
+        fullHtml
+      );
+    }
+
+    // Cho phép chạm trực tiếp vào từng số trong phép cộng AI để sửa nhanh (đặc biệt các số màu đỏ)
+    let editingTokenRef = null;
+    function editAiToken(itemIdx, tokIdx) {
+      const item = lastAiMatchedItems[itemIdx];
+      if (!item || !item.tokens || !item.tokens[tokIdx]) return;
+      const menuObj = menuItems.find(m => m.id === item.menuId);
+
+      editingTokenRef = { itemIdx, tokIdx };
+      activeQtyItemId = null; // Đảm bảo modal đang ở chế độ sửa token AI
+
+      document.getElementById('qtyModalItemName').textContent = `Sửa số lượt: ${menuObj ? menuObj.name : 'Món'}`;
+      document.getElementById('qtyModalItemUnit').textContent = `Con số AI đọc được: ${item.tokens[tokIdx].value} (Nhập số đúng trên giấy)`;
+
+      const input = document.getElementById('qtyDirectInput');
+      input.value = item.tokens[tokIdx].value;
+      document.getElementById('qtyInputModal').classList.remove('hidden');
+      setTimeout(() => { input.focus(); input.select(); }, 100);
+    }
+
+    // Ghi đè confirmDirectQty để hỗ trợ cả sửa số lượng món lẫn sửa từng con số trong chuỗi AI
+    const originalConfirmDirectQty = confirmDirectQty;
+    confirmDirectQty = function () {
+      if (editingTokenRef) {
+        const { itemIdx, tokIdx } = editingTokenRef;
+        const val = parseInt(document.getElementById('qtyDirectInput').value, 10);
+        const newVal = isNaN(val) || val < 0 ? 0 : val;
+
+        const targetItem = lastAiMatchedItems[itemIdx];
+        if (targetItem && targetItem.tokens[tokIdx]) {
+          targetItem.tokens[tokIdx].value = newVal;
+          targetItem.tokens[tokIdx].confident = true; // Đã xác nhận thủ công nên chuyển sang màu bình thường
+          targetItem.quantity = targetItem.tokens.reduce((s, t) => s + (Number(t.value) || 0), 0);
+          targetItem.isUncertain = targetItem.tokens.some(t => !t.confident);
+
+          if (targetItem.quantity > 0) {
+            cart[targetItem.menuId] = targetItem.quantity;
+          } else {
+            delete cart[targetItem.menuId];
+          }
+        }
+
+        editingTokenRef = null;
+        closeQtyModal();
+        renderMenuItems();
+        updateCartSummary();
+        renderAiAlertFromState();
+        showToast('Đã cập nhật lại con số chính xác!');
+        return;
+      }
+
+      originalConfirmDirectQty();
+    };
+
+    function showAiAlert(type, title, htmlContent) {
+      const box = document.getElementById('aiAlertBox');
+      const titleEl = document.getElementById('aiAlertTitle');
+      const contentEl = document.getElementById('aiAlertContent');
+
+      box.classList.remove('hidden', 'bg-amber-50', 'border-amber-300', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+      if (type === 'warning') {
+        box.classList.add('bg-amber-50', 'border-amber-300');
+        titleEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> <span class="text-amber-900">${title}</span>`;
+      } else if (type === 'error') {
+        box.classList.add('bg-rose-50', 'border-rose-300');
+        titleEl.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-600"></i> <span class="text-rose-900">${title}</span>`;
+      } else {
+        box.classList.add('bg-emerald-50', 'border-emerald-300');
+        titleEl.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-emerald-700"></i> <span class="text-emerald-900">${title}</span>`;
+      }
+
+      contentEl.innerHTML = htmlContent;
+    }
+
+    function closeAiAlert() {
+      document.getElementById('aiAlertBox').classList.add('hidden');
+    }
+
+    function quickAddUnknown(itemName) {
+      switchTab('price');
+      openItemModal();
+      document.getElementById('editItemName').value = itemName;
+    }
+
+    // 6. LOGIC TAB 2: QUẢN LÝ BẢNG GIÁ (SỬA / THÊM / XÓA)
+    function renderPriceManageList() {
+      const container = document.getElementById('priceManageList');
+      const catNames = { drink: 'Đồ uống', food: 'Đồ nhắm & Ăn', smoke: 'Thuốc lá' };
+
+      container.innerHTML = menuItems.map(item => `
+        <div onclick="openItemModal('${item.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between gap-3 cursor-pointer hover:border-emerald-600 btn-press transition">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-slate-800 truncate">${item.name}</span>
+              <span class="text-[10px] font-semibold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md">${catNames[item.category] || 'Khác'}</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5 truncate">
+              ĐVT: ${item.unit} ${item.aliases?.length ? `• Viết tắt: <span class="text-slate-600 font-medium">${item.aliases.join(', ')}</span>` : ''}
+            </div>
+          </div>
+          <div class="text-right shrink-0 flex items-center gap-2">
+            <span class="font-extrabold text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">
+              ${formatVND(item.price)}
+            </span>
+            <i class="fa-solid fa-pen text-xs text-slate-400"></i>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openItemModal(itemId = null) {
+      const modal = document.getElementById('itemEditModal');
+      const deleteBtn = document.getElementById('btnDeleteItem');
+
+      if (itemId) {
+        const item = menuItems.find(i => i.id === itemId);
+        if (!item) return;
+        document.getElementById('itemModalTitle').textContent = 'Cập nhật giá & thông tin';
+        document.getElementById('editItemId').value = item.id;
+        document.getElementById('editItemName').value = item.name;
+        document.getElementById('editItemPrice').value = item.price;
+        document.getElementById('editItemUnit').value = item.unit;
+        document.getElementById('editItemCategory').value = item.category;
+        document.getElementById('editItemAliases').value = (item.aliases || []).join(', ');
+        document.getElementById('editItemNote').value = item.note || '';
+        deleteBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('itemModalTitle').textContent = 'Thêm món mới vào menu';
+        document.getElementById('editItemId').value = '';
+        document.getElementById('editItemName').value = '';
+        document.getElementById('editItemPrice').value = '';
+        document.getElementById('editItemUnit').value = 'đĩa';
+        document.getElementById('editItemCategory').value = 'food';
+        document.getElementById('editItemAliases').value = '';
+        document.getElementById('editItemNote').value = '';
+        deleteBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeItemModal() {
+      document.getElementById('itemEditModal').classList.add('hidden');
+    }
+
+    function saveMenuItem() {
+      const id = document.getElementById('editItemId').value;
+      const name = document.getElementById('editItemName').value.trim();
+      const price = parseInt(document.getElementById('editItemPrice').value, 10);
+      const unit = document.getElementById('editItemUnit').value.trim() || 'suất';
+      const category = document.getElementById('editItemCategory').value;
+      const aliasesRaw = document.getElementById('editItemAliases').value;
+      const note = document.getElementById('editItemNote').value.trim();
+
+      if (!name || isNaN(price) || price < 0) {
+        showToast('Vui lòng nhập tên món và giá hợp lệ!', true);
+        return;
+      }
+
+      const aliases = aliasesRaw
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (id) {
+        const idx = menuItems.findIndex(i => i.id === id);
+        if (idx !== -1) {
+          menuItems[idx] = { ...menuItems[idx], name, price, unit, category, aliases, note };
+        }
+        showToast(`Đã cập nhật: ${name} (${formatVND(price)})`);
+      } else {
+        const newId = 'item_' + Date.now();
+        menuItems.push({ id: newId, name, price, unit, category, aliases, note });
+        showToast(`Đã thêm món mới: ${name}`);
+      }
+
+      saveMenuToStorage();
+      closeItemModal();
+      renderPriceManageList();
+      updateCartSummary();
+    }
+
+    function deleteCurrentItem() {
+      const id = document.getElementById('editItemId').value;
+      if (!id) return;
+      menuItems = menuItems.filter(i => i.id !== id);
+      delete cart[id];
+      saveMenuToStorage();
+      closeItemModal();
+      renderPriceManageList();
+      updateCartSummary();
+      showToast('Đã xóa món khỏi bảng giá');
+    }
+
+    function resetDefaultMenu() {
+      menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU));
+      saveMenuToStorage();
+      renderPriceManageList();
+      updateCartSummary();
+      showToast('Đã khôi phục bảng giá gốc Quán Cây Đề!');
+    }
+
+    // 7. MODAL THANH TOÁN & TẠO MÃ VIETQR ĐỘNG
+    function openCheckoutModal() {
+      const entries = Object.entries(cart).filter(([id, qty]) => qty > 0 && menuItems.some(m => m.id === id));
+      if (entries.length === 0) {
+        showToast('Chưa có món nào trong hóa đơn!', true);
+        return;
+      }
+
+      const tableName = document.getElementById('tableSelect').value;
+      document.getElementById('modalTableInfo').textContent = `${tableName} • Quán Cây Đề`;
+
+      let grandTotal = 0;
+      const listHtml = entries.map(([id, qty]) => {
+        const item = menuItems.find(m => m.id === id);
+        const subTotal = item.price * qty;
+        grandTotal += subTotal;
+        return `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-800">${item.name}</div>
+              <div class="text-xs text-slate-500">${qty} ${item.unit} × ${formatVND(item.price)}</div>
+            </div>
+            <div class="font-extrabold text-slate-800">${formatVND(subTotal)}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('checkoutItemsList').innerHTML = listHtml;
+      document.getElementById('checkoutGrandTotal').textContent = formatVND(grandTotal);
+
+      // Tạo mã VietQR tự động điền số tiền
+      const qrImg = document.getElementById('vietQrImg');
+      const missingNotice = document.getElementById('qrMissingNotice');
+      const caption = document.getElementById('qrBankCaption');
+
+      if (bankSettings.bankId && bankSettings.accountNo) {
+        const addInfo = encodeURIComponent(`Quan Cay De ${tableName}`);
+        const accName = encodeURIComponent(bankSettings.accountName || '');
+        const qrUrl = `https://img.vietqr.io/image/${bankSettings.bankId}-${bankSettings.accountNo}-compact2.png?amount=${grandTotal}&addInfo=${addInfo}&accountName=${accName}`;
+
+        qrImg.src = qrUrl;
+        qrImg.classList.remove('hidden');
+        missingNotice.classList.add('hidden');
+        caption.textContent = `${bankSettings.bankId} • STK: ${bankSettings.accountNo} ${bankSettings.accountName ? '(' + bankSettings.accountName + ')' : ''}`;
+      } else {
+        qrImg.classList.add('hidden');
+        missingNotice.classList.remove('hidden');
+        caption.textContent = '';
+      }
+
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').classList.add('hidden');
+    }
+
+    function goToBankSettings() {
+      closeCheckoutModal();
+      switchTab('settings');
+    }
+
+    // Lưu hóa đơn vào lịch sử doanh thu và làm mới bàn
+    function completeAndSaveOrder() {
+      const entries = Object.entries(cart).filter(([id, qty]) => qty > 0 && menuItems.some(m => m.id === id));
+      if (entries.length === 0) return;
+
+      const tableName = document.getElementById('tableSelect').value;
+      let total = 0;
+      const itemsDetail = entries.map(([id, qty]) => {
+        const item = menuItems.find(m => m.id === id);
+        total += item.price * qty;
+        return `${item.name} (${qty})`;
+      });
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' - ' + now.toLocaleDateString('vi-VN');
+
+      orderHistory.unshift({
+        id: Date.now(),
+        table: tableName,
+        time: timeStr,
+        total: total,
+        summary: itemsDetail.join(', ')
+      });
+
+      localStorage.setItem('cayde_history_v1', JSON.stringify(orderHistory));
+
+      // Reset bàn
+      cart = {};
+      closeCheckoutModal();
+      closeAiAlert();
+      renderMenuItems();
+      updateCartSummary();
+      showToast(`Đã chốt bill ${tableName}: ${formatVND(total)}`);
+    }
+
+    // 8. TAB 3: CÀI ĐẶT NGÂN HÀNG & LỊCH SỬ DOANH THU
+    function populateBankForm() {
+      document.getElementById('bankIdInput').value = bankSettings.bankId || '';
+      document.getElementById('accountNoInput').value = bankSettings.accountNo || '';
+      document.getElementById('accountNameInput').value = bankSettings.accountName || '';
+      document.getElementById('geminiApiKeyInput').value = customApiKey || '';
+    }
+
+    function saveApiKeySettings() {
+      const key = document.getElementById('geminiApiKeyInput').value.trim();
+      customApiKey = key;
+      localStorage.setItem('cayde_gemini_key_v1', key);
+      showToast(key ? 'Đã lưu Gemini API Key!' : 'Đã xóa API Key!');
+    }
+
+    function saveBankSettings() {
+      const bankId = document.getElementById('bankIdInput').value;
+      const accountNo = document.getElementById('accountNoInput').value.trim();
+      const accountName = document.getElementById('accountNameInput').value.trim().toUpperCase();
+
+      if (!bankId || !accountNo) {
+        showToast('Vui lòng chọn ngân hàng và nhập số tài khoản!', true);
+        return;
+      }
+
+      bankSettings = { bankId, accountNo, accountName };
+      localStorage.setItem('cayde_bank_v1', JSON.stringify(bankSettings));
+      showToast('Đã lưu tài khoản nhận VietQR!');
+    }
+
+    function renderHistory() {
+      const listEl = document.getElementById('historyList');
+      const countEl = document.getElementById('historyCount');
+      const revEl = document.getElementById('totalRevenueDisplay');
+
+      countEl.textContent = orderHistory.length;
+      const totalRev = orderHistory.reduce((sum, o) => sum + o.total, 0);
+      revEl.textContent = formatVND(totalRev);
+
+      if (orderHistory.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Chưa có hóa đơn nào được chốt hôm nay.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = orderHistory.map(o => `
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-emerald-900">${o.table} <span class="font-normal text-slate-400 ml-1">${o.time}</span></span>
+            <span class="font-extrabold text-sm text-emerald-700">${formatVND(o.total)}</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-snug">${o.summary}</p>
+        </div>
+      `).join('');
+    }
+
+    function clearHistory() {
+      if (orderHistory.length === 0) return;
+      orderHistory = [];
+      localStorage.setItem('cayde_history_v1', JSON.stringify(orderHistory));
+      renderHistory();
+      showToast('Đã xóa lịch sử doanh thu');
+    }
+  </script>
+</body>
+</html>
