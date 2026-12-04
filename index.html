@@ -535,7 +535,7 @@
     let customApiKey = '';
     let orderHistory = [];
     let activeQtyItemId = null;
-    let lastAiMatchedItems = []; // Lưu chi tiết từng token số AI đọc được để cho phép chạm sửa nhanh
+    let lastAiMatchedItems = [];
     let lastAiUnclearNotes = [];
     let lastAiUnknownItems = [];
 
@@ -577,12 +577,10 @@
       localStorage.setItem('cayde_menu_v1', JSON.stringify(menuItems));
     }
 
-    // Định dạng tiền tệ VNĐ
     function formatVND(amount) {
       return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
     }
 
-    // Hiển thị thông báo Toast nhỏ gọn
     let toastTimeout;
     function showToast(msg, isWarning = false) {
       const container = document.getElementById('toastContainer');
@@ -615,7 +613,6 @@
       activeNav.classList.remove('text-slate-400', 'font-medium');
       activeNav.classList.add('text-emerald-800', 'font-bold');
 
-      // Chỉ hiện thanh tổng tiền nổi ở Tab Tính Bill
       const stickyBar = document.getElementById('stickyCheckoutBar');
       if (tabName === 'bill') {
         stickyBar.classList.remove('hidden');
@@ -679,7 +676,6 @@
 
         return `
           <div class="rounded-2xl p-3 border ${cardBorder} shadow-xs flex items-center justify-between gap-2 transition">
-            <!-- Thông tin món -->
             <div class="flex-1 min-w-0" onclick="updateQty('${item.id}', 1)">
               <div class="flex items-center gap-1.5">
                 <h3 class="font-bold text-sm text-slate-800 truncate">${item.name}</h3>
@@ -691,7 +687,6 @@
               ${item.note ? `<p class="text-[11px] text-amber-700 font-medium mt-0.5">${item.note}</p>` : ''}
             </div>
 
-            <!-- Cụm nút tăng/giảm số lượng lớn, dễ bấm 1 tay -->
             <div class="flex items-center gap-1.5 shrink-0">
               ${qty > 0 ? `
                 <button onclick="updateQty('${item.id}', -1)" class="w-10 h-10 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold text-base btn-press shadow-2xs">
@@ -722,7 +717,6 @@
       updateCartSummary();
     }
 
-    // Nhập số lượng trực tiếp (hữu ích khi gọi 30 trứng, 37 cốc bia)
     function openQtyModal(itemId) {
       const item = menuItems.find(i => i.id === itemId);
       if (!item) return;
@@ -773,7 +767,6 @@
       document.getElementById('cartTotalMoney').textContent = formatVND(totalMoney);
     }
 
-    // Làm mới bàn hiện tại (không dùng confirm() gốc trình duyệt)
     let resetConfirmState = false;
     let resetTimer;
     function confirmResetCart() {
@@ -810,7 +803,6 @@
       const file = event.target.files?.[0];
       if (!file) return;
 
-      // Reset input để có thể chọn lại cùng 1 ảnh nếu muốn
       event.target.value = '';
 
       const loadingEl = document.getElementById('aiLoadingOverlay');
@@ -820,7 +812,6 @@
         const base64Data = await fileToBase64(file);
         const mimeType = file.type || 'image/jpeg';
 
-        // Chuẩn bị danh sách menu hiện tại gửi cho AI đối chiếu chính xác
         const menuContext = menuItems.map(m => ({
           id: m.id,
           name: m.name,
@@ -914,11 +905,12 @@ ${JSON.stringify(menuContext)}`;
           }
         };
 
-        const apiKey = customApiKey || "AIzaSyDbR6neypOBkXJYQWT98osXJBCV2BAok7M";
+        const storedKey = (localStorage.getItem('cayde_gemini_key_v1') || '').trim();
+        const apiKey = (customApiKey || storedKey || '').trim();
         if (!apiKey) {
-          throw new Error('Chưa nhập Gemini API Key. Hãy vào tab "QR & Lịch sử" để dán API Key trước khi quét ảnh!');
+          throw new Error('Chưa nhập Gemini API Key. Hãy vào tab "QR & Lịch sử" để dán API Key và bấm "Lưu Gemini API Key" trước khi quét ảnh!');
         }
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
         const response = await fetch(apiUrl, {
           method: 'POST',
@@ -927,7 +919,12 @@ ${JSON.stringify(menuContext)}`;
         });
 
         if (!response.ok) {
-          throw new Error(`Lỗi kết nối AI (${response.status})`);
+          let detailMsg = '';
+          try {
+            const errJson = await response.json();
+            detailMsg = errJson?.error?.message ? `: ${errJson.error.message}` : '';
+          } catch (_) {}
+          throw new Error(`Lỗi kết nối AI (${response.status})${detailMsg}`);
         }
 
         const result = await response.json();
@@ -946,7 +943,6 @@ ${JSON.stringify(menuContext)}`;
       }
     }
 
-    // Chuyển đổi file ảnh sang chuỗi Base64 (có nén nhẹ để gửi nhanh trên mạng di động)
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -984,16 +980,14 @@ ${JSON.stringify(menuContext)}`;
       });
     }
 
-    // Áp dụng kết quả AI vào giỏ hàng và hiển thị cảnh báo trực quan
     function applyAiScanResult(data) {
-      cart = {}; // Làm mới giỏ hàng theo bill vừa chụp
+      cart = {};
       lastAiMatchedItems = Array.isArray(data.matchedItems) ? data.matchedItems : [];
       lastAiUnclearNotes = Array.isArray(data.unclearNotes) ? data.unclearNotes : [];
       lastAiUnknownItems = Array.isArray(data.unknownItems) ? data.unknownItems : [];
 
       lastAiMatchedItems.forEach(m => {
         const menuObj = menuItems.find(item => item.id === m.menuId);
-        // Tính lại tổng từ mảng tokens nếu có để đảm bảo đồng bộ
         if (Array.isArray(m.tokens) && m.tokens.length > 0) {
           m.quantity = m.tokens.reduce((sum, t) => sum + (Number(t.value) || 0), 0);
           m.isUncertain = m.tokens.some(t => !t.confident);
@@ -1008,7 +1002,6 @@ ${JSON.stringify(menuContext)}`;
       renderAiAlertFromState();
     }
 
-    // Render khung kết quả AI đọc bill (Tách thẻ Cốc to rõ + tô đỏ số chưa chắc chắn)
     function renderAiAlertFromState() {
       const hasMatched = lastAiMatchedItems.length > 0;
       const hasUnclearNotes = lastAiUnclearNotes.length > 0;
@@ -1029,7 +1022,6 @@ ${JSON.stringify(menuContext)}`;
 
         const hasUncertainToken = m.isUncertain || (Array.isArray(m.tokens) && m.tokens.some(t => !t.confident));
 
-        // Render chuỗi các số hạng (tokens) với nút chạm sửa từng số & tô đỏ số chưa chắc chắn
         const tokensHtml = (Array.isArray(m.tokens) && m.tokens.length > 0)
           ? m.tokens.map((tok, tokIdx) => {
               if (!tok.confident) {
@@ -1043,7 +1035,6 @@ ${JSON.stringify(menuContext)}`;
             }).join('<span class="text-slate-400 font-bold mx-0.5">+</span>')
           : `<span class="${hasUncertainToken ? 'text-red-600 font-extrabold bg-red-100 px-1.5 py-0.5 rounded' : 'text-slate-600 font-semibold'}">${m.rawText || m.quantity}</span>`;
 
-        // 1. NẾU LÀ MÓN CỐC (CỐC BIA): HIỂN THỊ THẺ RIÊNG TO, RÕ RÀNG NỔI BẬT
         if (menuObj.id === 'coc') {
           const totalColorClass = hasUncertainToken
             ? 'text-red-600 bg-red-50 border-red-300'
@@ -1062,14 +1053,12 @@ ${JSON.stringify(menuContext)}`;
                   </div>
                 </div>
 
-                <!-- Tổng số cốc hiển thị CỠ LỚN (tô đỏ nếu có số chưa chắc chắn) -->
                 <div class="px-3.5 py-1.5 rounded-xl border-2 ${totalColorClass} text-right">
                   <span class="text-2xl font-black tracking-tight leading-none">${m.quantity}</span>
                   <span class="text-xs font-extrabold uppercase ml-1">CỐC</span>
                 </div>
               </div>
 
-              <!-- Chi tiết từng lượt gọi (chạm trực tiếp vào từng số để sửa) -->
               <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
                 <div class="flex items-center justify-between mb-1.5">
                   <span class="text-[11px] font-bold text-slate-500">Chi tiết lượt gọi (chạm số để sửa):</span>
@@ -1084,7 +1073,6 @@ ${JSON.stringify(menuContext)}`;
             </div>
           `;
         } else {
-          // 2. CÁC MÓN KHÁC (ĐẬU, TRỨNG, LẠC, TLONG...)
           const qtyHighlight = hasUncertainToken
             ? `<span class="text-red-600 font-extrabold bg-red-100 border border-red-300 px-1.5 py-0.5 rounded text-sm underline decoration-wavy">${m.quantity} ${menuObj.unit} (?)</span>`
             : `<span class="font-extrabold text-slate-900 text-sm">${m.quantity} ${menuObj.unit}</span>`;
@@ -1138,7 +1126,6 @@ ${JSON.stringify(menuContext)}`;
       );
     }
 
-    // Cho phép chạm trực tiếp vào từng số trong phép cộng AI để sửa nhanh (đặc biệt các số màu đỏ)
     let editingTokenRef = null;
     function editAiToken(itemIdx, tokIdx) {
       const item = lastAiMatchedItems[itemIdx];
@@ -1146,7 +1133,7 @@ ${JSON.stringify(menuContext)}`;
       const menuObj = menuItems.find(m => m.id === item.menuId);
 
       editingTokenRef = { itemIdx, tokIdx };
-      activeQtyItemId = null; // Đảm bảo modal đang ở chế độ sửa token AI
+      activeQtyItemId = null;
 
       document.getElementById('qtyModalItemName').textContent = `Sửa số lượt: ${menuObj ? menuObj.name : 'Món'}`;
       document.getElementById('qtyModalItemUnit').textContent = `Con số AI đọc được: ${item.tokens[tokIdx].value} (Nhập số đúng trên giấy)`;
@@ -1157,7 +1144,6 @@ ${JSON.stringify(menuContext)}`;
       setTimeout(() => { input.focus(); input.select(); }, 100);
     }
 
-    // Ghi đè confirmDirectQty để hỗ trợ cả sửa số lượng món lẫn sửa từng con số trong chuỗi AI
     const originalConfirmDirectQty = confirmDirectQty;
     confirmDirectQty = function () {
       if (editingTokenRef) {
@@ -1168,7 +1154,7 @@ ${JSON.stringify(menuContext)}`;
         const targetItem = lastAiMatchedItems[itemIdx];
         if (targetItem && targetItem.tokens[tokIdx]) {
           targetItem.tokens[tokIdx].value = newVal;
-          targetItem.tokens[tokIdx].confident = true; // Đã xác nhận thủ công nên chuyển sang màu bình thường
+          targetItem.tokens[tokIdx].confident = true;
           targetItem.quantity = targetItem.tokens.reduce((s, t) => s + (Number(t.value) || 0), 0);
           targetItem.isUncertain = targetItem.tokens.some(t => !t.confident);
 
@@ -1222,7 +1208,7 @@ ${JSON.stringify(menuContext)}`;
       document.getElementById('editItemName').value = itemName;
     }
 
-    // 6. LOGIC TAB 2: QUẢN LÝ BẢNG GIÁ (SỬA / THÊM / XÓA)
+    // 6. LOGIC TAB 2: QUẢN LÝ BẢNG GIÁ
     function renderPriceManageList() {
       const container = document.getElementById('priceManageList');
       const catNames = { drink: 'Đồ uống', food: 'Đồ nhắm & Ăn', smoke: 'Thuốc lá' };
@@ -1370,7 +1356,6 @@ ${JSON.stringify(menuContext)}`;
       document.getElementById('checkoutItemsList').innerHTML = listHtml;
       document.getElementById('checkoutGrandTotal').textContent = formatVND(grandTotal);
 
-      // Tạo mã VietQR tự động điền số tiền
       const qrImg = document.getElementById('vietQrImg');
       const missingNotice = document.getElementById('qrMissingNotice');
       const caption = document.getElementById('qrBankCaption');
@@ -1402,7 +1387,6 @@ ${JSON.stringify(menuContext)}`;
       switchTab('settings');
     }
 
-    // Lưu hóa đơn vào lịch sử doanh thu và làm mới bàn
     function completeAndSaveOrder() {
       const entries = Object.entries(cart).filter(([id, qty]) => qty > 0 && menuItems.some(m => m.id === id));
       if (entries.length === 0) return;
@@ -1428,7 +1412,6 @@ ${JSON.stringify(menuContext)}`;
 
       localStorage.setItem('cayde_history_v1', JSON.stringify(orderHistory));
 
-      // Reset bàn
       cart = {};
       closeCheckoutModal();
       closeAiAlert();
