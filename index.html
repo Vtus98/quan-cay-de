@@ -295,7 +295,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu hiện tại</label>
-              <input type="password" id="currentPassInput" placeholder=" " class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+              <input type="password" id="currentPassInput" placeholder="Nhập mật khẩu cũ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu mới</label>
@@ -364,28 +364,45 @@
         </div>
       </div>
 
-      <!-- Card 4: Cài đặt Gemini API Key (tùy chọn cho GitHub Pages) -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
+      <!-- Card 4: Cài đặt Gemini API Key (Cloud Sync an toàn, không nhúng cứng trên GitHub) -->
+      <div id="apiKeySettingsCard" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-sm text-slate-800">Cấu hình AI đọc Bill (Cloud Sync)</h2>
+              <p class="text-[11px] text-slate-500">Lưu trên Cloud cho mọi máy, tránh bị Google khóa 403</p>
+            </div>
           </div>
-          <div>
-            <h2 class="font-extrabold text-sm text-slate-800">Cấu hình AI đọc Bill (Tùy chọn)</h2>
-            <p class="text-[11px] text-slate-500">Chỉ cần nhập nếu chạy độc lập trên GitHub Pages</p>
-          </div>
+          <span id="apiKeyStatusPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0">Chưa có Key</span>
         </div>
 
         <div class="space-y-2.5">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key</label>
-            <input type="password" id="geminiApiKeyInput" placeholder="Đã cài sẵn Key mặc định (nhập mới nếu muốn đổi)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
-            <p class="text-[11px] text-slate-400 mt-1">Đã tích hợp sẵn Gemini API Key trong mã nguồn. Nếu nhập Key mới tại đây, trình duyệt sẽ ưu tiên dùng Key mới trên máy này.</p>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key mới</label>
+            <div class="relative">
+              <input type="password" id="geminiApiKeyInput" placeholder="Dán Key lấy tại aistudio.google.com/apikey" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-10 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+              <button type="button" onclick="toggleApiKeyVisibility()" class="text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 p-1" title="Hiện / Ẩn API Key">
+                <i id="apiKeyEyeIcon" class="fa-solid fa-eye text-sm"></i>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">
+              Tạo miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-bold underline">aistudio.google.com/apikey</a>. Không dán Key vào mã nguồn GitHub để tránh bị Google tự động khóa lỗi 403.
+            </p>
           </div>
 
-          <button onclick="saveApiKeySettings()" class="w-full bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-sm py-2.5 rounded-xl shadow-sm btn-press transition">
-            <i class="fa-solid fa-key mr-1.5"></i> Áp dụng Gemini API Key
-          </button>
+          <div id="apiKeyTestResult" class="hidden text-xs font-semibold rounded-xl px-3 py-2 border"></div>
+
+          <div class="flex gap-2">
+            <button onclick="saveApiKeySettings()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-xs py-2.5 rounded-xl shadow-sm btn-press transition">
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Lưu & Đồng bộ Key
+            </button>
+            <button id="btnTestApiKey" onclick="testGeminiApiKey()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl btn-press transition shrink-0">
+              <i class="fa-solid fa-vial mr-1"></i> Kiểm tra
+            </button>
+          </div>
         </div>
       </div>
 
@@ -691,7 +708,7 @@
   <script type="module">
     // Cấu hình Firebase nhúng trực tiếp cho Quán Cây Đề
     const EMBEDDED_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDbdMZLbFN2Kn0NcmhEYH6CyEPyL8jCYRM",
+      apiKey: "AIzaSyARe13n0s0535hGdawFLd3VGh6iomGAkoQ",
       authDomain: "quan-cay-de-3c1da.firebaseapp.com",
       databaseURL: "https://quan-cay-de-3c1da-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "quan-cay-de-3c1da",
@@ -731,7 +748,15 @@
     ];
 
     const DEFAULT_ADMIN_PASSWORD = 'Admin1';
-    const DEFAULT_GEMINI_API_KEY = 'AIzaSyDbdMZLbFN2Kn0NcmhEYH6CyEPyL8jCYRM';
+    // Không gắn cứng API Key trong mã nguồn vì GitHub công khai sẽ khiến Google tự động khóa Key (lỗi 403)
+    const DEFAULT_GEMINI_API_KEY = '';
+    // Danh sách model Gemini có tự động dự phòng
+    const GEMINI_MODELS = [
+      'gemini-3.8-flash',
+      'gemini-3-flash-preview',
+      'gemini-3.5-flash-lite',
+      'gemini-flash-latest'
+    ];
 
     // ==========================================
     // 2. TRẠNG THÁI TOÀN CỤC & FIREBASE
@@ -1070,6 +1095,18 @@
           saveLocalPasswordCache();
           updateAuthStatusUI();
 
+          // Đồng bộ Gemini API Key từ Cloud về tất cả các máy chung Mã Quán
+          if (typeof data.geminiApiKey === 'string') {
+            customApiKey = data.geminiApiKey.trim();
+            try {
+              if (customApiKey) localStorage.setItem('qcd_gemini_api_key', customApiKey);
+              else localStorage.removeItem('qcd_gemini_api_key');
+            } catch (e) {}
+            const keyInput = document.getElementById('geminiApiKeyInput');
+            if (keyInput) keyInput.value = customApiKey;
+            updateApiKeyStatusUI();
+          }
+
           if (data.updatedAt) {
             const t = new Date(data.updatedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             document.getElementById('menuSyncTimeText').textContent = `Đồng bộ Cloud lúc ${t}`;
@@ -1129,6 +1166,7 @@
           bankSettings,
           adminPassword,
           passwordVersion,
+          geminiApiKey: customApiKey,
           updatedAt: Date.now(),
           updatedBy: clientSessionId
         }, { merge: true });
@@ -1214,6 +1252,7 @@
       }
       if (tabName === 'settings') {
         updateAuthStatusUI();
+        updateApiKeyStatusUI();
         renderHistory();
       }
     }
@@ -1502,8 +1541,8 @@
     // ==========================================
     // 6. GEMINI AI ĐỌC HÓA ĐƠN VIẾT TAY TỪ ẢNH
     // ==========================================
-    async function fetchWithBackoff(url, options, maxRetries = 4) {
-      let delay = 1000;
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 800;
       for (let i = 0; i < maxRetries; i++) {
         const res = await fetch(url, options);
         if (res.ok) return res;
@@ -1517,10 +1556,64 @@
       return fetch(url, options);
     }
 
+    async function callGeminiWithFallback(apiKey, payload) {
+      let lastError = null;
+      const modelsToTry = apiKey
+        ? GEMINI_MODELS
+        : ['gemini-3-flash-preview', ...GEMINI_MODELS.filter(m => m !== 'gemini-3-flash-preview')];
+
+      for (const model of modelsToTry) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetchWithBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          return { data, model };
+        }
+
+        let errMsg = '';
+        try {
+          const errJson = await response.json();
+          errMsg = errJson?.error?.message || '';
+        } catch (e) {}
+
+        // Nếu chưa nhập Key và môi trường bên ngoài (như GitHub Pages) yêu cầu phải có API Key
+        if (!apiKey && (response.status === 400 || response.status === 401 || response.status === 403)) {
+          const err = new Error('NO_API_KEY');
+          err.status = response.status;
+          throw err;
+        }
+
+        // Nếu lỗi 403 / 401 / 400 (sai hoặc bị khóa Key) thì dừng ngay và báo rõ
+        if (response.status === 403 || response.status === 401 || response.status === 400) {
+          const isLeaked = /leak|compromis|reported/i.test(errMsg);
+          const customMsg = isLeaked
+            ? 'API Key đã bị Google khóa (403 - Key từng bị lộ công khai). Hãy tạo Key mới tại aistudio.google.com/apikey và dán vào tab QR & Cloud!'
+            : `API Key không hợp lệ hoặc bị từ chối (${response.status}${errMsg ? ': ' + errMsg : ''}).`;
+          const err = new Error(customMsg);
+          err.status = response.status;
+          throw err;
+        }
+
+        // Lỗi 404 / 429 / 5xx -> thử chuyển sang model dự phòng tiếp theo
+        lastError = new Error(`Model ${model} lỗi (${response.status}${errMsg ? ': ' + errMsg : ''})`);
+        lastError.status = response.status;
+      }
+
+      throw lastError || new Error('Không kết nối được máy chủ Gemini AI.');
+    }
+
     async function handleBillImageUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
       event.target.value = '';
+
+      // Không chặn sớm nếu apiKey rỗng để môi trường Xem trước (Preview) vẫn tự chạy AI được
+      const apiKey = (customApiKey || DEFAULT_GEMINI_API_KEY || '').trim();
 
       const loadingEl = document.getElementById('aiLoadingOverlay');
       loadingEl.classList.remove('hidden');
@@ -1613,30 +1706,46 @@ ${JSON.stringify(menuContext)}`;
           }
         };
 
-        const apiKey = customApiKey || DEFAULT_GEMINI_API_KEY;
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-        const response = await fetchWithBackoff(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-          throw new Error(`Lỗi kết nối AI (${response.status})`);
-        }
-
-        const result = await response.json();
+        const { data: result } = await callGeminiWithFallback(apiKey, payload);
         const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
         if (!textResponse) {
           throw new Error('AI không trả về dữ liệu hợp lệ.');
         }
 
-        const parsedData = JSON.parse(textResponse);
+        // Làm sạch chuỗi JSON đề phòng model bọc trong thẻ markdown
+        const cleanedJson = textResponse
+          .replace(/^```(?:json)?\s*/i, '')
+          .replace(/```\s*$/i, '')
+          .trim();
+
+        const parsedData = JSON.parse(cleanedJson);
         applyAiScanResult(parsedData);
       } catch (err) {
         console.error('AI OCR Error:', err);
-        showAiAlert('error', 'Không đọc được ảnh hóa đơn', `<p>Có lỗi xảy ra khi phân tích ảnh (${err.message}). Bạn hãy nhập Gemini API Key ở tab QR & Cloud hoặc nhập số lượng thủ công nhé!</p>`);
+        if (err.message === 'NO_API_KEY') {
+          showAiAlert(
+            'error',
+            'Chưa cài đặt Gemini API Key',
+            `<p>Khi chạy độc lập trên web/GitHub Pages, bạn cần dán <b>Gemini API Key</b> mới 1 lần vào tab <b>QR & Cloud</b> (hệ thống sẽ tự động đồng bộ Key đó cho tất cả các điện thoại khác trong quán).</p>
+             <div class="flex flex-wrap gap-2 mt-2.5">
+               <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 text-xs font-extrabold px-3 py-2 rounded-xl btn-press inline-flex items-center gap-1">
+                 <i class="fa-solid fa-arrow-up-right-from-square"></i> 1. Tạo Key miễn phí
+               </a>
+               <button onclick="goToApiKeySettings()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl btn-press inline-flex items-center gap-1">
+                 <i class="fa-solid fa-key"></i> 2. Dán Key vào App
+               </button>
+             </div>`
+          );
+        } else {
+          showAiAlert(
+            'error',
+            'Không đọc được ảnh hóa đơn',
+            `<p>${err.message}</p>
+             <button onclick="goToApiKeySettings()" class="mt-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl btn-press">
+               <i class="fa-solid fa-key mr-1"></i> Mở cài đặt API Key
+             </button>`
+          );
+        }
       } finally {
         loadingEl.classList.add('hidden');
       }
@@ -2195,7 +2304,7 @@ ${JSON.stringify(menuContext)}`;
     }
 
     // ==========================================
-    // 9. TAB 3: CLOUD, VIETQR & LỊCH SỬ DOANH THU
+    // 9. TAB 3: CLOUD, VIETQR, API KEY & DOANH THU
     // ==========================================
     function populateBankForm() {
       document.getElementById('bankIdInput').value = bankSettings.bankId || '';
@@ -2221,19 +2330,61 @@ ${JSON.stringify(menuContext)}`;
       });
     }
 
+    function updateApiKeyStatusUI() {
+      const pill = document.getElementById('apiKeyStatusPill');
+      if (!pill) return;
+      const hasKey = Boolean((customApiKey || DEFAULT_GEMINI_API_KEY || '').trim());
+      if (hasKey) {
+        pill.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
+        pill.textContent = 'Đã cài Key';
+      } else {
+        pill.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0';
+        pill.textContent = 'Chưa có Key';
+      }
+    }
+
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('geminiApiKeyInput');
+      const icon = document.getElementById('apiKeyEyeIcon');
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash text-sm';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye text-sm';
+      }
+      input.focus();
+    }
+
+    function goToApiKeySettings() {
+      closeAiAlert();
+      switchTab('settings');
+      setTimeout(() => {
+        const card = document.getElementById('apiKeySettingsCard');
+        const input = document.getElementById('geminiApiKeyInput');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (input) input.focus();
+      }, 120);
+    }
+
     function loadLocalApiKey() {
       try {
         const saved = localStorage.getItem('qcd_gemini_api_key');
         if (saved) {
-          customApiKey = saved;
+          customApiKey = saved.trim();
           const inputEl = document.getElementById('geminiApiKeyInput');
-          if (inputEl) inputEl.value = saved;
+          if (inputEl) inputEl.value = customApiKey;
         }
       } catch (e) {}
+      updateApiKeyStatusUI();
     }
 
-    function saveApiKeySettings() {
-      customApiKey = document.getElementById('geminiApiKeyInput').value.trim();
+    async function saveApiKeySettings() {
+      const inputEl = document.getElementById('geminiApiKeyInput');
+      const keyVal = inputEl ? inputEl.value.trim() : '';
+
+      customApiKey = keyVal;
       try {
         if (customApiKey) {
           localStorage.setItem('qcd_gemini_api_key', customApiKey);
@@ -2241,7 +2392,44 @@ ${JSON.stringify(menuContext)}`;
           localStorage.removeItem('qcd_gemini_api_key');
         }
       } catch (e) {}
-      showToast(customApiKey ? 'Đã lưu Gemini API Key tùy chỉnh!' : 'Đã quay lại dùng API Key mặc định!');
+
+      updateApiKeyStatusUI();
+      await saveShopDocToCloud();
+      showToast(customApiKey ? 'Đã lưu & đồng bộ Gemini API Key lên Cloud!' : 'Đã xóa Gemini API Key!');
+    }
+
+    async function testGeminiApiKey() {
+      const inputEl = document.getElementById('geminiApiKeyInput');
+      const keyToTest = (inputEl?.value || customApiKey || '').trim();
+      const resultBox = document.getElementById('apiKeyTestResult');
+      const btn = document.getElementById('btnTestApiKey');
+
+      if (!keyToTest) {
+        resultBox.className = 'text-xs font-semibold rounded-xl px-3 py-2 border bg-amber-50 border-amber-300 text-amber-800';
+        resultBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Hãy dán Gemini API Key trước khi kiểm tra!';
+        resultBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang thử...';
+      resultBox.classList.add('hidden');
+
+      try {
+        const { model } = await callGeminiWithFallback(keyToTest, {
+          contents: [{ role: 'user', parts: [{ text: 'Trả lời đúng 1 chữ: OK' }] }]
+        });
+        resultBox.className = 'text-xs font-semibold rounded-xl px-3 py-2 border bg-emerald-50 border-emerald-300 text-emerald-800';
+        resultBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Key hoạt động tốt! (Kết nối model: <b>${model}</b>). Hãy bấm <b>Lưu & Đồng bộ Key</b>.`;
+        resultBox.classList.remove('hidden');
+      } catch (err) {
+        resultBox.className = 'text-xs font-semibold rounded-xl px-3 py-2 border bg-rose-50 border-rose-300 text-rose-700';
+        resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> ${err.message}`;
+        resultBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-vial mr-1"></i> Kiểm tra';
+      }
     }
 
     function applyShopId() {
@@ -2456,7 +2644,7 @@ ${JSON.stringify(menuContext)}`;
       confirmResetCart, handleBillImageUpload, editAiToken, closeAiAlert, quickAddUnknown,
       renderPriceManageList, openItemModal, closeItemModal, saveMenuItem, deleteCurrentItem, resetDefaultMenu,
       openCheckoutModal, updateCheckoutTotals, closeCheckoutModal, goToBankSettings, completeAndSaveOrder,
-      saveBankSettings, saveApiKeySettings, applyShopId,
+      saveBankSettings, saveApiKeySettings, testGeminiApiKey, toggleApiKeyVisibility, goToApiKeySettings, applyShopId,
       exportBackupJson, importBackupJson, setHistoryFilter, deleteSingleOrder, clearHistory, exportHistoryCsv,
       submitAdminPassword, closePasswordModal, togglePassVisibility, changeAdminPassword, lockCurrentDevice
     });
@@ -2472,6 +2660,7 @@ ${JSON.stringify(menuContext)}`;
       loadLocalPasswordCache();
       loadLocalApiKey();
       updateAuthStatusUI();
+      updateApiKeyStatusUI();
       renderMenuItems();
       renderPriceManageList();
       renderHistory();
