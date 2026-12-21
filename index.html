@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Quán Cây Đề - Tính Tiền & VietQR (Cloud Sync)</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Quán Cây Đề">
+  <meta name="application-name" content="Quán Cây Đề">
+  <meta name="theme-color" content="#065f46">
+
+  <!-- Icon SVG nhúng sẵn (không cần tải file ngoài) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23065f46'/%3E%3Crect x='36' y='36' width='440' height='440' rx='88' fill='none' stroke='%23fbbf24' stroke-width='12' opacity='0.5'/%3E%3Cpath d='M138 156h196c16 0 28 12 28 28v172c0 16-12 28-28 28H138c-16 0-28-12-28-28V184c0-16 12-28 28-28z' fill='%23fbbf24'/%3E%3Cpath d='M362 206h38c26 0 46 20 46 46v44c0 26-20 46-46 46h-38v-36h34c8 0 14-6 14-14v-36c0-8-6-14-14-14h-34v-34z' fill='%23f59e0b'/%3E%3Cpath d='M154 156c0-34 28-58 62-58 18 0 35 8 46 20 10-8 24-12 38-12 28 0 48 20 48 50H154z' fill='%23ffffff'/%3E%3Crect x='176' y='214' width='24' height='126' rx='12' fill='%23064e3b' opacity='0.28'/%3E%3Crect x='232' y='214' width='24' height='126' rx='12' fill='%23064e3b' opacity='0.28'/%3E%3Crect x='288' y='214' width='24' height='126' rx='12' fill='%23064e3b' opacity='0.28'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='0' fill='%23065f46'/%3E%3Cpath d='M138 156h196c16 0 28 12 28 28v172c0 16-12 28-28 28H138c-16 0-28-12-28-28V184c0-16 12-28 28-28z' fill='%23fbbf24'/%3E%3Cpath d='M362 206h38c26 0 46 20 46 46v44c0 26-20 46-46 46h-38v-36h34c8 0 14-6 14-14v-36c0-8-6-14-14-14h-34v-34z' fill='%23f59e0b'/%3E%3Cpath d='M154 156c0-34 28-58 62-58 18 0 35 8 46 20 10-8 24-12 38-12 28 0 48 20 48 50H154z' fill='%23ffffff'/%3E%3C/svg%3E">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -33,6 +42,14 @@
     }
     .animate-slide-up {
       animation: slideUp 0.2s ease-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.25s ease-in-out 2;
     }
   </style>
 </head>
@@ -106,7 +123,7 @@
             </div>
             <div class="text-left leading-tight">
               <div class="text-sm">Quét ảnh Bill AI</div>
-              <div class="text-[11px] font-semibold text-emerald-900/80">Tự đọc chữ & cộng dồn</div>
+              <div class="text-[11px] font-semibold text-emerald-900/80">Nhận Diện & Cộng Bill</div>
             </div>
           </button>
         </div>
@@ -178,9 +195,14 @@
     <main id="tab-price" class="hidden flex-1 px-3.5 pt-3 space-y-3 pb-10">
       <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="font-extrabold text-base text-slate-800">Bảng giá Quán Cây Đề</h2>
-            <p class="text-[11px] text-slate-500" id="menuSyncTimeText">Chạm vào món để sửa giá hoặc từ viết tắt</p>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 class="font-extrabold text-base text-slate-800">Bảng giá Quán Cây Đề</h2>
+              <span id="priceAuthBadge" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                <i class="fa-solid fa-lock"></i> Cần mật khẩu lần đầu
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5" id="menuSyncTimeText">Chạm vào món để sửa giá hoặc từ viết tắt</p>
           </div>
           <button onclick="openItemModal()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 btn-press shrink-0">
             <i class="fa-solid fa-plus"></i> Thêm món
@@ -250,7 +272,49 @@
         </div>
       </div>
 
-      <!-- Card 2: Cài đặt tài khoản ngân hàng nhận tiền -->
+      <!-- Card 2: Bảo mật Quản lý & Bảng giá (Mật khẩu thiết bị) -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-sm text-slate-800">Bảo mật Quản lý & Bảng giá</h2>
+              <p class="text-[11px] text-slate-500" id="deviceTrustDetailText">Thiết bị mới — Cần nhập mật khẩu lần đầu</p>
+            </div>
+          </div>
+          <span id="deviceTrustPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0">Chưa mở</span>
+        </div>
+
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Máy mới vào sẽ phải nhập mật khẩu khi <b>thêm/sửa/xóa món, thêm nhanh món lạ từ AI, khôi phục bảng giá gốc, đổi tài khoản VietQR</b> hoặc <b>xóa lịch sử hóa đơn</b>. Thiết bị quen chỉ cần nhập 1 lần đầu tiên. (Mặc định: <b>Admin1</b>)
+        </p>
+
+        <div class="space-y-2 pt-1 border-t border-slate-100">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu hiện tại</label>
+              <input type="password" id="currentPassInput" placeholder=" " class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu mới</label>
+              <input type="password" id="newPassInput" placeholder="Từ 4 ký tự" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="changeAdminPassword()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm btn-press transition">
+              <i class="fa-solid fa-key mr-1"></i> Đổi mật khẩu & Đồng bộ
+            </button>
+            <button id="btnLockDevice" onclick="lockCurrentDevice()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-xs px-3 py-2.5 rounded-xl btn-press transition shrink-0">
+              <i class="fa-solid fa-lock mr-1"></i> Khóa máy này
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Cài đặt tài khoản ngân hàng nhận tiền -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2.5">
           <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-base">
@@ -300,7 +364,7 @@
         </div>
       </div>
 
-      <!-- Card 3: Cài đặt Gemini API Key (tùy chọn cho GitHub Pages) -->
+      <!-- Card 4: Cài đặt Gemini API Key (tùy chọn cho GitHub Pages) -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2.5">
           <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base">
@@ -315,8 +379,8 @@
         <div class="space-y-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key</label>
-            <input type="password" id="geminiApiKeyInput" placeholder="Để trống nếu dùng sẵn trên môi trường này" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
-            <p class="text-[11px] text-slate-400 mt-1">Lấy miễn phí tại <b>aistudio.google.com</b>. Không lưu lên Cloud để bảo mật.</p>
+            <input type="password" id="geminiApiKeyInput" placeholder="Đã cài sẵn Key mặc định (nhập mới nếu muốn đổi)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+            <p class="text-[11px] text-slate-400 mt-1">Đã tích hợp sẵn Gemini API Key trong mã nguồn. Nếu nhập Key mới tại đây, trình duyệt sẽ ưu tiên dùng Key mới trên máy này.</p>
           </div>
 
           <button onclick="saveApiKeySettings()" class="w-full bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-sm py-2.5 rounded-xl shadow-sm btn-press transition">
@@ -325,7 +389,7 @@
         </div>
       </div>
 
-      <!-- Card 4: Thống kê doanh thu & Lịch sử hóa đơn -->
+      <!-- Card 5: Thống kê doanh thu & Lịch sử hóa đơn -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div>
@@ -566,6 +630,45 @@
   </div>
 
   <!-- ========================================== -->
+  <!-- MODAL 4: XÁC THỰC MẬT KHẨU (THIẾT BỊ MỚI)  -->
+  <!-- ========================================== -->
+  <div id="passwordModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div id="passwordModalBox" class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3.5 animate-slide-up">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto text-xl shadow-inner">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h3 class="font-extrabold text-base text-slate-800">Nhập mật khẩu quản lý</h3>
+        <p id="passwordActionLabel" class="text-xs font-bold text-emerald-700">Thao tác bảo vệ quản lý</p>
+        <p class="text-[11px] text-slate-500 leading-snug">
+          Thiết bị mới chỉ cần nhập <b>1 lần duy nhất</b>. Các lần sau trên máy này sẽ tự động ghi nhớ.
+        </p>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="relative">
+          <input type="password" id="adminPasswordInput" placeholder="Nhập mật khẩu..." class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 text-center text-base font-extrabold tracking-widest text-slate-800 focus:outline-none focus:border-emerald-600" />
+          <button type="button" onclick="togglePassVisibility()" class="text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 p-1" title="Hiện / Ẩn mật khẩu">
+            <i id="passEyeIcon" class="fa-solid fa-eye text-sm"></i>
+          </button>
+        </div>
+        <p id="passwordErrorMsg" class="hidden text-[11px] font-bold text-rose-600 text-center">
+          <i class="fa-solid fa-circle-exclamation mr-1"></i>Mật khẩu không đúng, vui lòng thử lại!
+        </p>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closePasswordModal()" class="flex-1 bg-slate-100 text-slate-700 font-bold text-sm py-2.5 rounded-xl btn-press">
+          Hủy
+        </button>
+        <button onclick="submitAdminPassword()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm py-2.5 rounded-xl shadow-sm btn-press">
+          Xác nhận
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
   <!-- MÀN HÌNH LOADING KHI AI ĐANG ĐỌC ẢNH BILL  -->
   <!-- ========================================== -->
   <div id="aiLoadingOverlay" class="hidden fixed inset-0 bg-emerald-950/80 backdrop-blur-xs z-50 flex flex-col items-center justify-center p-6 text-center text-white">
@@ -627,6 +730,9 @@
       { id: 'tlong_det', name: 'Thăng Long dẹt', price: 17000, unit: 'bao', category: 'smoke', aliases: ['thăng long dẹt', 'thang long det', 'tlong dẹt', 'dẹt'], note: '' }
     ];
 
+    const DEFAULT_ADMIN_PASSWORD = 'Admin1';
+    const DEFAULT_GEMINI_API_KEY = 'AIzaSyDbdMZLbFN2Kn0NcmhEYH6CyEPyL8jCYRM';
+
     // ==========================================
     // 2. TRẠNG THÁI TOÀN CỤC & FIREBASE
     // ==========================================
@@ -653,6 +759,12 @@
     let customApiKey = '';
     let currentCategory = 'all';
 
+    // Dữ liệu bảo mật mật khẩu & ghi nhớ thiết bị
+    let adminPassword = DEFAULT_ADMIN_PASSWORD;
+    let passwordVersion = 1;
+    let memoryTrustedMap = {}; // Fallback nếu trình duyệt chặn localStorage
+    let pendingAuthAction = null;
+
     // Biến tạm UI
     let activeQtyItemId = null;
     let editingTokenRef = null;
@@ -660,6 +772,196 @@
     let lastAiUnclearNotes = [];
     let lastAiUnknownItems = [];
     let checkoutSubtotal = 0;
+
+    // ==========================================
+    // 2.5. HỆ THỐNG MẬT KHẨU & GHI NHỚ THIẾT BỊ
+    // ==========================================
+    function getTrustStorageKey() {
+      return `qcd_trusted_device_${shopId}`;
+    }
+
+    function getPassCacheKey() {
+      return `qcd_admin_pass_cache_${shopId}`;
+    }
+
+    function loadLocalPasswordCache() {
+      try {
+        const raw = localStorage.getItem(getPassCacheKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.adminPassword) adminPassword = String(parsed.adminPassword);
+          if (typeof parsed.passwordVersion === 'number') passwordVersion = parsed.passwordVersion;
+        } else {
+          adminPassword = DEFAULT_ADMIN_PASSWORD;
+          passwordVersion = 1;
+        }
+      } catch (e) {
+        // Bỏ qua nếu môi trường không cho dùng localStorage
+      }
+    }
+
+    function saveLocalPasswordCache() {
+      try {
+        localStorage.setItem(getPassCacheKey(), JSON.stringify({
+          adminPassword,
+          passwordVersion
+        }));
+      } catch (e) {}
+    }
+
+    function isDeviceTrusted() {
+      try {
+        const raw = localStorage.getItem(getTrustStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.trusted === true && parsed.version === passwordVersion) {
+            return true;
+          }
+        }
+      } catch (e) {
+        // Fallback bộ nhớ tạm trong phiên
+      }
+      return memoryTrustedMap[shopId] === passwordVersion;
+    }
+
+    function markDeviceTrusted() {
+      memoryTrustedMap[shopId] = passwordVersion;
+      try {
+        localStorage.setItem(getTrustStorageKey(), JSON.stringify({
+          trusted: true,
+          version: passwordVersion,
+          verifiedAt: Date.now()
+        }));
+      } catch (e) {}
+      updateAuthStatusUI();
+    }
+
+    function lockCurrentDevice() {
+      delete memoryTrustedMap[shopId];
+      try {
+        localStorage.removeItem(getTrustStorageKey());
+      } catch (e) {}
+      updateAuthStatusUI();
+      showToast('Đã khóa máy này. Lần chỉnh sửa tới sẽ hỏi lại mật khẩu!');
+    }
+
+    function updateAuthStatusUI() {
+      const trusted = isDeviceTrusted();
+      const priceBadge = document.getElementById('priceAuthBadge');
+      const trustDetail = document.getElementById('deviceTrustDetailText');
+      const trustPill = document.getElementById('deviceTrustPill');
+      const lockBtn = document.getElementById('btnLockDevice');
+
+      if (trusted) {
+        if (priceBadge) {
+          priceBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          priceBadge.innerHTML = '<i class="fa-solid fa-lock-open"></i> Thiết bị quen';
+        }
+        if (trustDetail) trustDetail.textContent = 'Thiết bị quen — Đã xác thực (không hỏi lại)';
+        if (trustPill) {
+          trustPill.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
+          trustPill.textContent = 'Đã xác thực';
+        }
+        if (lockBtn) lockBtn.classList.remove('hidden');
+      } else {
+        if (priceBadge) {
+          priceBadge.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          priceBadge.innerHTML = '<i class="fa-solid fa-lock"></i> Cần mật khẩu lần đầu';
+        }
+        if (trustDetail) trustDetail.textContent = 'Thiết bị mới — Cần nhập mật khẩu lần đầu';
+        if (trustPill) {
+          trustPill.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0';
+          trustPill.textContent = 'Chưa mở';
+        }
+        if (lockBtn) lockBtn.classList.add('hidden');
+      }
+    }
+
+    function requireAdminAuth(actionLabel, callback) {
+      if (isDeviceTrusted()) {
+        callback();
+        return;
+      }
+
+      pendingAuthAction = callback;
+      document.getElementById('passwordActionLabel').textContent = `Thao tác: ${actionLabel}`;
+      const input = document.getElementById('adminPasswordInput');
+      input.value = '';
+      input.type = 'password';
+      document.getElementById('passEyeIcon').className = 'fa-solid fa-eye text-sm';
+      document.getElementById('passwordErrorMsg').classList.add('hidden');
+      document.getElementById('passwordModal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closePasswordModal() {
+      document.getElementById('passwordModal').classList.add('hidden');
+      pendingAuthAction = null;
+    }
+
+    function togglePassVisibility() {
+      const input = document.getElementById('adminPasswordInput');
+      const icon = document.getElementById('passEyeIcon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash text-sm';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye text-sm';
+      }
+      input.focus();
+    }
+
+    function submitAdminPassword() {
+      const input = document.getElementById('adminPasswordInput');
+      const entered = input.value.trim();
+      const errEl = document.getElementById('passwordErrorMsg');
+      const box = document.getElementById('passwordModalBox');
+
+      if (entered === String(adminPassword)) {
+        markDeviceTrusted();
+        const actionToRun = pendingAuthAction;
+        closePasswordModal();
+        showToast('Xác thực thành công! Đã ghi nhớ thiết bị này.');
+        if (typeof actionToRun === 'function') {
+          actionToRun();
+        }
+      } else {
+        errEl.classList.remove('hidden');
+        box.classList.remove('animate-shake');
+        void box.offsetWidth;
+        box.classList.add('animate-shake');
+        input.select();
+      }
+    }
+
+    async function changeAdminPassword() {
+      const currentInput = document.getElementById('currentPassInput');
+      const newInput = document.getElementById('newPassInput');
+      const currentVal = currentInput.value.trim();
+      const newVal = newInput.value.trim();
+
+      if (currentVal !== String(adminPassword)) {
+        showToast('Mật khẩu hiện tại không đúng!', true);
+        currentInput.focus();
+        return;
+      }
+      if (newVal.length < 4) {
+        showToast('Mật khẩu mới cần ít nhất 4 ký tự!', true);
+        newInput.focus();
+        return;
+      }
+
+      adminPassword = newVal;
+      passwordVersion = (Number(passwordVersion) || 1) + 1;
+      saveLocalPasswordCache();
+      markDeviceTrusted(); // Tự động ghi nhớ luôn máy vừa đổi mật khẩu
+
+      currentInput.value = '';
+      newInput.value = '';
+      await saveShopDocToCloud();
+      showToast('Đã đổi mật khẩu & đồng bộ Cloud!');
+    }
 
     // ==========================================
     // 3. KHỞI TẠO FIREBASE & ĐỒNG BỘ REALTIME
@@ -759,6 +1061,15 @@
             bankSettings = data.bankSettings;
             populateBankForm();
           }
+          if (data.adminPassword) {
+            adminPassword = String(data.adminPassword);
+          }
+          if (typeof data.passwordVersion === 'number') {
+            passwordVersion = data.passwordVersion;
+          }
+          saveLocalPasswordCache();
+          updateAuthStatusUI();
+
           if (data.updatedAt) {
             const t = new Date(data.updatedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             document.getElementById('menuSyncTimeText').textContent = `Đồng bộ Cloud lúc ${t}`;
@@ -816,6 +1127,8 @@
         await setDoc(shopDocRef, {
           menuItems,
           bankSettings,
+          adminPassword,
+          passwordVersion,
           updatedAt: Date.now(),
           updatedBy: clientSessionId
         }, { merge: true });
@@ -895,8 +1208,14 @@
         stickyBar.classList.add('hidden');
       }
 
-      if (tabName === 'price') renderPriceManageList();
-      if (tabName === 'settings') renderHistory();
+      if (tabName === 'price') {
+        updateAuthStatusUI();
+        renderPriceManageList();
+      }
+      if (tabName === 'settings') {
+        updateAuthStatusUI();
+        renderHistory();
+      }
     }
 
     // ==========================================
@@ -992,7 +1311,7 @@
         listEl.innerHTML = `
           <div class="text-center py-10 bg-white rounded-2xl border border-slate-200 p-4">
             <p class="text-sm text-slate-500 font-medium">Không tìm thấy món phù hợp.</p>
-            <button onclick="switchTab('price'); openItemModal();" class="mt-2 text-xs font-bold text-emerald-700 underline">+ Thêm món mới vào bảng giá</button>
+            <button onclick="requestAddNewFromSearch()" class="mt-2 text-xs font-bold text-emerald-700 underline">+ Thêm món mới vào bảng giá</button>
           </div>`;
         return;
       }
@@ -1031,6 +1350,13 @@
           </div>
         `;
       }).join('');
+    }
+
+    function requestAddNewFromSearch() {
+      requireAdminAuth('Thêm món mới vào bảng giá', () => {
+        switchTab('price');
+        openItemModalDirect(null);
+      });
     }
 
     function updateQty(itemId, delta) {
@@ -1287,7 +1613,7 @@ ${JSON.stringify(menuContext)}`;
           }
         };
 
-        const apiKey = customApiKey || "";
+        const apiKey = customApiKey || DEFAULT_GEMINI_API_KEY;
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
         const response = await fetchWithBackoff(apiUrl, {
@@ -1542,10 +1868,13 @@ ${JSON.stringify(menuContext)}`;
       document.getElementById('aiAlertBox').classList.add('hidden');
     }
 
+    // BẢO VỆ MẬT KHẨU: Thêm nhanh món lạ từ kết quả quét ảnh AI
     function quickAddUnknown(itemName) {
-      switchTab('price');
-      openItemModal();
-      document.getElementById('editItemName').value = itemName;
+      requireAdminAuth(`Thêm nhanh món lạ "${itemName}" từ AI`, () => {
+        switchTab('price');
+        openItemModalDirect(null);
+        document.getElementById('editItemName').value = itemName;
+      });
     }
 
     // ==========================================
@@ -1585,7 +1914,16 @@ ${JSON.stringify(menuContext)}`;
 
     let deleteItemConfirm = false;
     let deleteItemTimer;
+
+    // BẢO VỆ MẬT KHẨU: Thêm món mới hoặc Sửa giá / thông tin / xóa món
     function openItemModal(itemId = null) {
+      const label = itemId ? 'Sửa giá / thông tin / xóa món' : 'Thêm món mới';
+      requireAdminAuth(label, () => {
+        openItemModalDirect(itemId);
+      });
+    }
+
+    function openItemModalDirect(itemId = null) {
       const modal = document.getElementById('itemEditModal');
       const deleteBtn = document.getElementById('btnDeleteItem');
       deleteItemConfirm = false;
@@ -1626,100 +1964,110 @@ ${JSON.stringify(menuContext)}`;
 
     async function saveMenuItem() {
       const id = document.getElementById('editItemId').value;
-      const name = document.getElementById('editItemName').value.trim();
-      const price = parseInt(document.getElementById('editItemPrice').value, 10);
-      const unit = document.getElementById('editItemUnit').value.trim() || 'suất';
-      const category = document.getElementById('editItemCategory').value;
-      const aliasesRaw = document.getElementById('editItemAliases').value;
-      const note = document.getElementById('editItemNote').value.trim();
+      const actionLabel = id ? 'Lưu sửa giá / thông tin món' : 'Lưu thêm món mới';
 
-      if (!name || isNaN(price) || price < 0) {
-        showToast('Vui lòng nhập tên món và giá hợp lệ!', true);
-        return;
-      }
+      requireAdminAuth(actionLabel, async () => {
+        const name = document.getElementById('editItemName').value.trim();
+        const price = parseInt(document.getElementById('editItemPrice').value, 10);
+        const unit = document.getElementById('editItemUnit').value.trim() || 'suất';
+        const category = document.getElementById('editItemCategory').value;
+        const aliasesRaw = document.getElementById('editItemAliases').value;
+        const note = document.getElementById('editItemNote').value.trim();
 
-      const aliases = aliasesRaw.split(',').map(s => s.trim()).filter(Boolean);
-
-      if (id) {
-        const idx = menuItems.findIndex(i => i.id === id);
-        if (idx !== -1) {
-          menuItems[idx] = { ...menuItems[idx], name, price, unit, category, aliases, note };
+        if (!name || isNaN(price) || price < 0) {
+          showToast('Vui lòng nhập tên món và giá hợp lệ!', true);
+          return;
         }
-        showToast(`Đã cập nhật & đồng bộ: ${name}`);
-      } else {
-        const newId = 'item_' + Date.now();
-        menuItems.push({ id: newId, name, price, unit, category, aliases, note });
-        showToast(`Đã thêm & đồng bộ: ${name}`);
-      }
 
-      closeItemModal();
-      renderPriceManageList();
-      renderMenuItems();
-      updateCartSummary();
-      await saveShopDocToCloud();
+        const aliases = aliasesRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+        if (id) {
+          const idx = menuItems.findIndex(i => i.id === id);
+          if (idx !== -1) {
+            menuItems[idx] = { ...menuItems[idx], name, price, unit, category, aliases, note };
+          }
+          showToast(`Đã cập nhật & đồng bộ: ${name}`);
+        } else {
+          const newId = 'item_' + Date.now();
+          menuItems.push({ id: newId, name, price, unit, category, aliases, note });
+          showToast(`Đã thêm & đồng bộ: ${name}`);
+        }
+
+        closeItemModal();
+        renderPriceManageList();
+        renderMenuItems();
+        updateCartSummary();
+        await saveShopDocToCloud();
+      });
     }
 
     async function deleteCurrentItem() {
-      const id = document.getElementById('editItemId').value;
-      if (!id) return;
-      const btn = document.getElementById('btnDeleteItem');
+      requireAdminAuth('Xóa món khỏi bảng giá', async () => {
+        const id = document.getElementById('editItemId').value;
+        if (!id) return;
+        const btn = document.getElementById('btnDeleteItem');
 
-      if (!deleteItemConfirm) {
-        deleteItemConfirm = true;
-        btn.innerHTML = `Xác nhận xóa?`;
-        btn.classList.replace('bg-rose-50', 'bg-rose-600');
-        btn.classList.replace('text-rose-600', 'text-white');
-        deleteItemTimer = setTimeout(() => {
-          deleteItemConfirm = false;
-          btn.innerHTML = `<i class="fa-solid fa-trash"></i>`;
-          btn.classList.replace('bg-rose-600', 'bg-rose-50');
-          btn.classList.replace('text-white', 'text-rose-600');
-        }, 3000);
-        return;
-      }
+        if (!deleteItemConfirm) {
+          deleteItemConfirm = true;
+          btn.innerHTML = `Xác nhận xóa?`;
+          btn.classList.replace('bg-rose-50', 'bg-rose-600');
+          btn.classList.replace('text-rose-600', 'text-white');
+          deleteItemTimer = setTimeout(() => {
+            deleteItemConfirm = false;
+            btn.innerHTML = `<i class="fa-solid fa-trash"></i>`;
+            btn.classList.replace('bg-rose-600', 'bg-rose-50');
+            btn.classList.replace('text-white', 'text-rose-600');
+          }, 3000);
+          return;
+        }
 
-      clearTimeout(deleteItemTimer);
-      menuItems = menuItems.filter(i => i.id !== id);
-      Object.values(activeTables).forEach(tblCart => { if (tblCart) delete tblCart[id]; });
-      closeItemModal();
-      renderPriceManageList();
-      renderMenuItems();
-      updateCartSummary();
-      await saveShopDocToCloud();
-      await saveActiveTablesToCloud();
-      showToast('Đã xóa món khỏi bảng giá Cloud');
+        clearTimeout(deleteItemTimer);
+        menuItems = menuItems.filter(i => i.id !== id);
+        Object.values(activeTables).forEach(tblCart => { if (tblCart) delete tblCart[id]; });
+        closeItemModal();
+        renderPriceManageList();
+        renderMenuItems();
+        updateCartSummary();
+        await saveShopDocToCloud();
+        await saveActiveTablesToCloud();
+        showToast('Đã xóa món khỏi bảng giá Cloud');
+      });
     }
 
     let resetMenuConfirm = false;
     let resetMenuTimer;
+
+    // BẢO VỆ MẬT KHẨU: Khôi phục bảng giá gốc ban đầu
     async function resetDefaultMenu() {
-      const btn = document.getElementById('btnResetDefaultMenu');
-      if (!resetMenuConfirm) {
-        resetMenuConfirm = true;
-        btn.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Bấm lần nữa để khôi phục bảng giá gốc`;
-        btn.classList.replace('bg-rose-50', 'bg-rose-600');
-        btn.classList.replace('text-rose-600', 'text-white');
-        resetMenuTimer = setTimeout(() => {
-          resetMenuConfirm = false;
-          btn.innerHTML = `<i class="fa-solid fa-arrow-rotate-left mr-1"></i> Khôi phục bảng giá gốc ban đầu`;
-          btn.classList.replace('bg-rose-600', 'bg-rose-50');
-          btn.classList.replace('text-white', 'text-rose-600');
-        }, 3000);
-        return;
-      }
+      requireAdminAuth('Khôi phục bảng giá gốc ban đầu', async () => {
+        const btn = document.getElementById('btnResetDefaultMenu');
+        if (!resetMenuConfirm) {
+          resetMenuConfirm = true;
+          btn.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Bấm lần nữa để khôi phục bảng giá gốc`;
+          btn.classList.replace('bg-rose-50', 'bg-rose-600');
+          btn.classList.replace('text-rose-600', 'text-white');
+          resetMenuTimer = setTimeout(() => {
+            resetMenuConfirm = false;
+            btn.innerHTML = `<i class="fa-solid fa-arrow-rotate-left mr-1"></i> Khôi phục bảng giá gốc ban đầu`;
+            btn.classList.replace('bg-rose-600', 'bg-rose-50');
+            btn.classList.replace('text-white', 'text-rose-600');
+          }, 3000);
+          return;
+        }
 
-      clearTimeout(resetMenuTimer);
-      resetMenuConfirm = false;
-      btn.innerHTML = `<i class="fa-solid fa-arrow-rotate-left mr-1"></i> Khôi phục bảng giá gốc ban đầu`;
-      btn.classList.replace('bg-rose-600', 'bg-rose-50');
-      btn.classList.replace('text-white', 'text-rose-600');
+        clearTimeout(resetMenuTimer);
+        resetMenuConfirm = false;
+        btn.innerHTML = `<i class="fa-solid fa-arrow-rotate-left mr-1"></i> Khôi phục bảng giá gốc ban đầu`;
+        btn.classList.replace('bg-rose-600', 'bg-rose-50');
+        btn.classList.replace('text-white', 'text-rose-600');
 
-      menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU));
-      renderPriceManageList();
-      renderMenuItems();
-      updateCartSummary();
-      await saveShopDocToCloud();
-      showToast('Đã khôi phục & đồng bộ bảng giá gốc!');
+        menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU));
+        renderPriceManageList();
+        renderMenuItems();
+        updateCartSummary();
+        await saveShopDocToCloud();
+        showToast('Đã khôi phục & đồng bộ bảng giá gốc!');
+      });
     }
 
     // ==========================================
@@ -1855,24 +2203,45 @@ ${JSON.stringify(menuContext)}`;
       document.getElementById('accountNameInput').value = bankSettings.accountName || '';
     }
 
+    // BẢO VỆ MẬT KHẨU: Đổi / Lưu tài khoản nhận VietQR
     async function saveBankSettings() {
-      const bankId = document.getElementById('bankIdInput').value;
-      const accountNo = document.getElementById('accountNoInput').value.trim();
-      const accountName = document.getElementById('accountNameInput').value.trim().toUpperCase();
+      requireAdminAuth('Đổi tài khoản nhận VietQR', async () => {
+        const bankId = document.getElementById('bankIdInput').value;
+        const accountNo = document.getElementById('accountNoInput').value.trim();
+        const accountName = document.getElementById('accountNameInput').value.trim().toUpperCase();
 
-      if (!bankId || !accountNo) {
-        showToast('Vui lòng chọn ngân hàng và nhập số tài khoản!', true);
-        return;
-      }
+        if (!bankId || !accountNo) {
+          showToast('Vui lòng chọn ngân hàng và nhập số tài khoản!', true);
+          return;
+        }
 
-      bankSettings = { bankId, accountNo, accountName };
-      await saveShopDocToCloud();
-      showToast('Đã lưu & đồng bộ tài khoản VietQR!');
+        bankSettings = { bankId, accountNo, accountName };
+        await saveShopDocToCloud();
+        showToast('Đã lưu & đồng bộ tài khoản VietQR!');
+      });
+    }
+
+    function loadLocalApiKey() {
+      try {
+        const saved = localStorage.getItem('qcd_gemini_api_key');
+        if (saved) {
+          customApiKey = saved;
+          const inputEl = document.getElementById('geminiApiKeyInput');
+          if (inputEl) inputEl.value = saved;
+        }
+      } catch (e) {}
     }
 
     function saveApiKeySettings() {
       customApiKey = document.getElementById('geminiApiKeyInput').value.trim();
-      showToast(customApiKey ? 'Đã áp dụng Gemini API Key!' : 'Đã xóa API Key tùy chỉnh!');
+      try {
+        if (customApiKey) {
+          localStorage.setItem('qcd_gemini_api_key', customApiKey);
+        } else {
+          localStorage.removeItem('qcd_gemini_api_key');
+        }
+      } catch (e) {}
+      showToast(customApiKey ? 'Đã lưu Gemini API Key tùy chỉnh!' : 'Đã quay lại dùng API Key mặc định!');
     }
 
     function applyShopId() {
@@ -1883,6 +2252,9 @@ ${JSON.stringify(menuContext)}`;
       }
       shopId = val;
       document.getElementById('shopIdInput').value = shopId;
+      loadLocalPasswordCache();
+      loadLocalApiKey();
+      updateAuthStatusUI();
       if (db && currentUser) {
         subscribeToShopData();
         showToast(`Đã chuyển sang phòng: ${shopId}`);
@@ -1988,59 +2360,67 @@ ${JSON.stringify(menuContext)}`;
       `).join('');
     }
 
+    // BẢO VỆ MẬT KHẨU: Xóa từng hóa đơn trong lịch sử
     async function deleteSingleOrder(docId) {
-      if (db && currentUser && firestoreMod && docId && !docId.startsWith('local_')) {
-        try {
-          const { doc, deleteDoc } = firestoreMod;
-          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', docId));
-          showToast('Đã xóa hóa đơn trên Cloud');
-        } catch (err) {
-          showToast('Lỗi xóa hóa đơn!', true);
+      requireAdminAuth('Xóa hóa đơn trong lịch sử', async () => {
+        if (db && currentUser && firestoreMod && docId && !docId.startsWith('local_')) {
+          try {
+            const { doc, deleteDoc } = firestoreMod;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', docId));
+            showToast('Đã xóa hóa đơn trên Cloud');
+          } catch (err) {
+            showToast('Lỗi xóa hóa đơn!', true);
+          }
+        } else {
+          orderHistory = orderHistory.filter(o => o.docId !== docId);
+          renderHistory();
+          showToast('Đã xóa hóa đơn');
         }
-      } else {
-        orderHistory = orderHistory.filter(o => o.docId !== docId);
-        renderHistory();
-        showToast('Đã xóa hóa đơn');
-      }
+      });
     }
 
     let clearHistConfirm = false;
     let clearHistTimer;
+
+    // BẢO VỆ MẬT KHẨU: Xóa toàn bộ lịch sử hóa đơn theo bộ lọc
     async function clearHistory() {
       const filtered = getFilteredOrders();
       if (filtered.length === 0) return;
-      const btn = document.getElementById('btnClearHistory');
 
-      if (!clearHistConfirm) {
-        clearHistConfirm = true;
-        btn.textContent = 'Bấm lại để xóa hết';
-        btn.classList.add('bg-rose-600', 'text-white');
-        clearHistTimer = setTimeout(() => {
-          clearHistConfirm = false;
-          btn.textContent = 'Xóa lịch sử';
-          btn.classList.remove('bg-rose-600', 'text-white');
-        }, 3000);
-        return;
-      }
+      requireAdminAuth('Xóa lịch sử hóa đơn', async () => {
+        const btn = document.getElementById('btnClearHistory');
 
-      clearTimeout(clearHistTimer);
-      clearHistConfirm = false;
-      btn.textContent = 'Xóa lịch sử';
-      btn.classList.remove('bg-rose-600', 'text-white');
-
-      if (db && currentUser && firestoreMod) {
-        const { doc, deleteDoc } = firestoreMod;
-        for (const o of filtered) {
-          if (o.docId && !o.docId.startsWith('local_')) {
-            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', o.docId));
-          }
+        if (!clearHistConfirm) {
+          clearHistConfirm = true;
+          btn.textContent = 'Bấm lại để xóa hết';
+          btn.classList.add('bg-rose-600', 'text-white');
+          clearHistTimer = setTimeout(() => {
+            clearHistConfirm = false;
+            btn.textContent = 'Xóa lịch sử';
+            btn.classList.remove('bg-rose-600', 'text-white');
+          }, 3000);
+          return;
         }
-      } else {
-        const ids = new Set(filtered.map(o => o.docId));
-        orderHistory = orderHistory.filter(o => !ids.has(o.docId));
-        renderHistory();
-      }
-      showToast('Đã xóa lịch sử hóa đơn');
+
+        clearTimeout(clearHistTimer);
+        clearHistConfirm = false;
+        btn.textContent = 'Xóa lịch sử';
+        btn.classList.remove('bg-rose-600', 'text-white');
+
+        if (db && currentUser && firestoreMod) {
+          const { doc, deleteDoc } = firestoreMod;
+          for (const o of filtered) {
+            if (o.docId && !o.docId.startsWith('local_')) {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'orders', o.docId));
+            }
+          }
+        } else {
+          const ids = new Set(filtered.map(o => o.docId));
+          orderHistory = orderHistory.filter(o => !ids.has(o.docId));
+          renderHistory();
+        }
+        showToast('Đã xóa lịch sử hóa đơn');
+      });
     }
 
     function exportHistoryCsv() {
@@ -2071,19 +2451,27 @@ ${JSON.stringify(menuContext)}`;
     // 10. GẮN HÀM LÊN WINDOW & KHỞI CHẠY
     // ==========================================
     Object.assign(window, {
-      switchTab, selectTable, setCategory, clearSearch, renderMenuItems,
+      switchTab, selectTable, setCategory, clearSearch, renderMenuItems, requestAddNewFromSearch,
       updateQty, openQtyModal, setQuickQty, confirmDirectQty, closeQtyModal,
       confirmResetCart, handleBillImageUpload, editAiToken, closeAiAlert, quickAddUnknown,
       renderPriceManageList, openItemModal, closeItemModal, saveMenuItem, deleteCurrentItem, resetDefaultMenu,
       openCheckoutModal, updateCheckoutTotals, closeCheckoutModal, goToBankSettings, completeAndSaveOrder,
       saveBankSettings, saveApiKeySettings, applyShopId,
-      exportBackupJson, importBackupJson, setHistoryFilter, deleteSingleOrder, clearHistory, exportHistoryCsv
+      exportBackupJson, importBackupJson, setHistoryFilter, deleteSingleOrder, clearHistory, exportHistoryCsv,
+      submitAdminPassword, closePasswordModal, togglePassVisibility, changeAdminPassword, lockCurrentDevice
     });
 
     window.onload = function () {
       document.getElementById('tableSelect').addEventListener('change', (e) => {
         selectTable(e.target.value);
       });
+      document.getElementById('adminPasswordInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitAdminPassword();
+      });
+
+      loadLocalPasswordCache();
+      loadLocalApiKey();
+      updateAuthStatusUI();
       renderMenuItems();
       renderPriceManageList();
       renderHistory();
