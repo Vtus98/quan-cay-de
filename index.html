@@ -53,6 +53,12 @@
     .animate-shake {
       animation: shake 0.25s ease-in-out 2;
     }
+    .accordion-chevron {
+      transition: transform 0.2s ease;
+    }
+    .accordion-chevron.open {
+      transform: rotate(180deg);
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased select-none">
@@ -70,7 +76,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="font-extrabold text-lg leading-tight tracking-tight truncate">Quán Cây Đề</h1>
-              <span class="text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30 px-1.5 py-0.5 rounded-md shrink-0">v1.3.2</span>
+              <span class="text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30 px-1.5 py-0.5 rounded-md shrink-0">v1.3.3</span>
             </div>
             <!-- Trạng thái đồng bộ đám mây realtime -->
             <button onclick="switchTab('settings')" id="cloudStatusBadge" class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold bg-emerald-900/60 hover:bg-emerald-900 px-2 py-0.5 rounded-full text-emerald-100 transition">
@@ -252,102 +258,126 @@
     <!-- ========================================== -->
     <!-- TAB 3: QR, ĐÁM MÂY & LỊCH SỬ DOANH THU     -->
     <!-- ========================================== -->
-    <main id="tab-settings" class="hidden flex-1 px-3.5 pt-3 space-y-4 pb-10">
+    <main id="tab-settings" class="hidden flex-1 px-3.5 pt-3 space-y-2.5 pb-10">
 
-      <!-- Card 1: Trạng thái & Cài đặt Đồng bộ Đám mây -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base">
+      <!-- Thanh tiêu đề & nút Mở/Thu gọn tất cả -->
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider">Cài đặt hệ thống & Doanh thu</span>
+        <button id="btnToggleAllSettings" onclick="toggleAllSettingsSections()" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200/80 btn-press transition">
+          Mở tất cả
+        </button>
+      </div>
+
+      <!-- Mục 1: Lưu trữ Đám mây (Realtime) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <button type="button" onclick="toggleSettingsSection('cloud')" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/80 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-cloud"></i>
             </div>
-            <div>
-              <h2 class="font-extrabold text-sm text-slate-800">Lưu trữ Đám mây (Realtime)</h2>
-              <p class="text-[11px] text-slate-500" id="cloudDetailStatus">Đang kiểm tra kết nối...</p>
+            <div class="min-w-0">
+              <h2 class="font-extrabold text-sm text-slate-800 truncate">Lưu trữ Đám mây (Realtime)</h2>
+              <p class="text-[11px] text-slate-500 truncate" id="cloudDetailStatus">Đang kiểm tra kết nối...</p>
             </div>
           </div>
-          <span id="cloudPillBig" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Đang nối</span>
-        </div>
-
-        <!-- Mã phòng quán (Shop ID) -->
-        <div class="space-y-2">
-          <label class="block text-xs font-bold text-slate-600">Mã Quán (Room ID) để đồng bộ nhiều máy</label>
-          <div class="flex gap-2">
-            <input type="text" id="shopIdInput" value="quan_cay_de" placeholder="VD: quan_cay_de" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-emerald-900 focus:outline-none focus:border-emerald-600" />
-            <button onclick="applyShopId()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2 rounded-xl btn-press shrink-0">
-              Kết nối
-            </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="cloudPillBig" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Đang nối</span>
+            <i id="sec-chevron-cloud" class="fa-solid fa-chevron-down text-xs text-slate-400 accordion-chevron"></i>
           </div>
-          <p class="text-[11px] text-slate-400">Các điện thoại nhập cùng <b>Mã Quán</b> sẽ tự động đồng bộ <b>bảng giá, tài khoản VietQR, API Key và lịch sử doanh thu</b>. Bill đang tính tiền hoạt động <b>riêng biệt trên từng máy</b>.</p>
-        </div>
+        </button>
 
-        <!-- Sao lưu & Khôi phục JSON -->
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button onclick="exportBackupJson()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 btn-press">
-            <i class="fa-solid fa-download"></i> Sao lưu JSON
-          </button>
-          <button onclick="document.getElementById('importJsonInput').click()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 btn-press">
-            <i class="fa-solid fa-upload"></i> Khôi phục JSON
-          </button>
-          <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+        <div id="sec-body-cloud" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 space-y-3">
+          <!-- Mã phòng quán (Shop ID) -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-600">Mã Quán (Room ID) để đồng bộ nhiều máy</label>
+            <div class="flex gap-2">
+              <input type="text" id="shopIdInput" value="quan_cay_de" placeholder="VD: quan_cay_de" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-emerald-900 focus:outline-none focus:border-emerald-600" />
+              <button onclick="applyShopId()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2 rounded-xl btn-press shrink-0">
+                Kết nối
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400">Các điện thoại nhập cùng <b>Mã Quán</b> sẽ tự động đồng bộ <b>bảng giá, tài khoản VietQR, API Key và lịch sử doanh thu</b>. Bill đang tính tiền hoạt động <b>riêng biệt trên từng máy</b>.</p>
+          </div>
+
+          <!-- Sao lưu & Khôi phục JSON -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="exportBackupJson()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 btn-press">
+              <i class="fa-solid fa-download"></i> Sao lưu JSON
+            </button>
+            <button onclick="document.getElementById('importJsonInput').click()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 btn-press">
+              <i class="fa-solid fa-upload"></i> Khôi phục JSON
+            </button>
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+          </div>
         </div>
       </div>
 
-      <!-- Card 2: Bảo mật Quản lý & Bảng giá (Mật khẩu thiết bị) -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 gap-2">
-          <div class="flex items-center gap-2.5">
+      <!-- Mục 2: Bảo mật Quản lý & Bảng giá -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <button type="button" onclick="toggleSettingsSection('security')" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/80 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-shield-halved"></i>
             </div>
-            <div>
-              <h2 class="font-extrabold text-sm text-slate-800">Bảo mật Quản lý & Bảng giá</h2>
-              <p class="text-[11px] text-slate-500" id="deviceTrustDetailText">Thiết bị mới — Cần nhập mật khẩu lần đầu</p>
+            <div class="min-w-0">
+              <h2 class="font-extrabold text-sm text-slate-800 truncate">Bảo mật Quản lý & Bảng giá</h2>
+              <p class="text-[11px] text-slate-500 truncate" id="deviceTrustDetailText">Thiết bị mới — Cần nhập mật khẩu lần đầu</p>
             </div>
           </div>
-          <span id="deviceTrustPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0">Chưa mở</span>
-        </div>
-
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          Máy mới vào sẽ phải nhập mật khẩu khi <b>thêm/sửa/xóa món, thêm nhanh món lạ từ AI, khôi phục bảng giá gốc, đổi tài khoản VietQR</b> hoặc <b>xóa lịch sử hóa đơn</b>. Thiết bị quen chỉ cần nhập 1 lần đầu tiên. (Mặc định: <b>Admin1</b>)
-        </p>
-
-        <div class="space-y-2 pt-1 border-t border-slate-100">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu hiện tại</label>
-              <input type="password" id="currentPassInput" placeholder="Nhập mật khẩu cũ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu mới</label>
-              <input type="password" id="newPassInput" placeholder="Từ 4 ký tự" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
-            </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="deviceTrustPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Chưa mở</span>
+            <i id="sec-chevron-security" class="fa-solid fa-chevron-down text-xs text-slate-400 accordion-chevron"></i>
           </div>
+        </button>
 
-          <div class="flex gap-2">
-            <button onclick="changeAdminPassword()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm btn-press transition">
-              <i class="fa-solid fa-key mr-1"></i> Đổi mật khẩu & Đồng bộ
-            </button>
-            <button id="btnLockDevice" onclick="lockCurrentDevice()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-xs px-3 py-2.5 rounded-xl btn-press transition shrink-0">
-              <i class="fa-solid fa-lock mr-1"></i> Khóa máy này
-            </button>
+        <div id="sec-body-security" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 space-y-3">
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Máy mới vào sẽ phải nhập mật khẩu khi <b>thêm/sửa/xóa món, thêm nhanh món lạ từ AI, khôi phục bảng giá gốc, đổi tài khoản VietQR</b> hoặc <b>xóa lịch sử hóa đơn</b>. Thiết bị quen chỉ cần nhập 1 lần đầu tiên. (Mặc định: <b>Admin1</b>)
+          </p>
+
+          <div class="space-y-2 pt-1 border-t border-slate-100">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu hiện tại</label>
+                <input type="password" id="currentPassInput" placeholder="Nhập mật khẩu cũ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Mật khẩu mới</label>
+                <input type="password" id="newPassInput" placeholder="Từ 4 ký tự" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="changeAdminPassword()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm btn-press transition">
+                <i class="fa-solid fa-key mr-1"></i> Đổi mật khẩu & Đồng bộ
+              </button>
+              <button id="btnLockDevice" onclick="lockCurrentDevice()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold text-xs px-3 py-2.5 rounded-xl btn-press transition shrink-0">
+                <i class="fa-solid fa-lock mr-1"></i> Khóa máy này
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Card 3: Cài đặt tài khoản ngân hàng nhận tiền -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center gap-2.5 border-b border-slate-100 pb-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-base">
-            <i class="fa-solid fa-qrcode"></i>
+      <!-- Mục 3: Tài khoản nhận VietQR -->
+      <div id="bankCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <button type="button" onclick="toggleSettingsSection('bank')" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/80 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-extrabold text-sm text-slate-800 truncate">Tài khoản nhận VietQR</h2>
+              <p class="text-[11px] text-slate-500 truncate" id="bankSummarySub">Chưa cài đặt số tài khoản</p>
+            </div>
           </div>
-          <div>
-            <h2 class="font-extrabold text-sm text-slate-800">Tài khoản nhận VietQR</h2>
-            <p class="text-[11px] text-slate-500">Đồng bộ lên Cloud cho mọi máy thu ngân</p>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="bankStatusPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Chưa cài</span>
+            <i id="sec-chevron-bank" class="fa-solid fa-chevron-down text-xs text-slate-400 accordion-chevron"></i>
           </div>
-        </div>
+        </button>
 
-        <div class="space-y-2.5">
+        <div id="sec-body-bank" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 space-y-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Ngân hàng thụ hưởng</label>
             <select id="bankIdInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600">
@@ -385,22 +415,25 @@
         </div>
       </div>
 
-      <!-- Card 4: Cài đặt Gemini API Key (Đồng bộ Cloud, tránh bị khóa 403 trên GitHub) -->
-      <div id="apiKeyCard" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 gap-2">
-          <div class="flex items-center gap-2.5">
+      <!-- Mục 4: Cấu hình AI đọc Bill (Cloud Sync) -->
+      <div id="apiKeyCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <button type="button" onclick="toggleSettingsSection('apikey')" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/80 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base shrink-0">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
             </div>
-            <div>
-              <h2 class="font-extrabold text-sm text-slate-800">Cấu hình AI đọc Bill (Cloud Sync)</h2>
-              <p class="text-[11px] text-slate-500">Nhập 1 lần, tự đồng bộ mọi máy & tránh lỗi khóa 403</p>
+            <div class="min-w-0">
+              <h2 class="font-extrabold text-sm text-slate-800 truncate">Cấu hình AI đọc Bill (Cloud Sync)</h2>
+              <p class="text-[11px] text-slate-500 truncate">Nhập 1 lần, tự đồng bộ mọi máy & tránh lỗi 403</p>
             </div>
           </div>
-          <span id="apiKeyStatusPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 shrink-0">Chưa có Key</span>
-        </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="apiKeyStatusPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">Chưa có Key</span>
+            <i id="sec-chevron-apikey" class="fa-solid fa-chevron-down text-xs text-slate-400 accordion-chevron"></i>
+          </div>
+        </button>
 
-        <div class="space-y-2.5">
+        <div id="sec-body-apikey" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 space-y-2.5">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key</label>
             <div class="relative">
@@ -426,39 +459,52 @@
         </div>
       </div>
 
-      <!-- Card 5: Thống kê doanh thu & Lịch sử hóa đơn -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <div>
-            <h2 class="font-extrabold text-sm text-slate-800">Lịch sử hóa đơn & Doanh thu</h2>
-            <p class="text-[11px] text-slate-500">Đồng bộ thời gian thực trên Cloud</p>
+      <!-- Mục 5: Lịch sử hóa đơn & Doanh thu (mở sẵn mặc định) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <button type="button" onclick="toggleSettingsSection('history')" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50/80 transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base shrink-0">
+              <i class="fa-solid fa-receipt"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-extrabold text-sm text-slate-800 truncate">Lịch sử hóa đơn & Doanh thu</h2>
+              <p class="text-[11px] text-slate-500 truncate">Đồng bộ thời gian thực trên Cloud</p>
+            </div>
           </div>
-          <button onclick="exportHistoryCsv()" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg btn-press">
-            <i class="fa-solid fa-file-csv mr-1"></i>Xuất CSV
-          </button>
-        </div>
-
-        <!-- Bộ lọc Hôm nay / Tất cả -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="inline-flex bg-slate-100 p-1 rounded-xl">
-            <button onclick="setHistoryFilter('today')" id="filter-today" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs transition">Hôm nay</button>
-            <button onclick="setHistoryFilter('all')" id="filter-all" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-500 transition">Tất cả</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="historySummaryPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">0đ</span>
+            <i id="sec-chevron-history" class="fa-solid fa-chevron-down text-xs text-slate-400 accordion-chevron open"></i>
           </div>
-          <button id="btnClearHistory" onclick="clearHistory()" class="text-xs font-semibold text-rose-500 hover:text-rose-600 px-2 py-1 rounded-lg">
-            Xóa lịch sử
-          </button>
-        </div>
+        </button>
 
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <div class="text-xs text-emerald-700 font-semibold" id="revenueLabel">Doanh thu hôm nay</div>
-            <div class="text-xs text-emerald-600 mt-0.5"><span id="historyCount">0</span> hóa đơn</div>
+        <div id="sec-body-history" class="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 space-y-3">
+          <!-- Bộ lọc Hôm nay / Tất cả & Xuất CSV -->
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+              <button onclick="setHistoryFilter('today')" id="filter-today" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs transition">Hôm nay</button>
+              <button onclick="setHistoryFilter('all')" id="filter-all" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-500 transition">Tất cả</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="exportHistoryCsv()" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg btn-press">
+                <i class="fa-solid fa-file-csv mr-1"></i>Xuất CSV
+              </button>
+              <button id="btnClearHistory" onclick="clearHistory()" class="text-xs font-semibold text-rose-500 hover:text-rose-600 px-2 py-1.5 rounded-lg">
+                Xóa lịch sử
+              </button>
+            </div>
           </div>
-          <div id="totalRevenueDisplay" class="text-xl font-extrabold text-emerald-900">0đ</div>
-        </div>
 
-        <div id="historyList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
-          <!-- Render động lịch sử bill -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-emerald-700 font-semibold" id="revenueLabel">Doanh thu hôm nay</div>
+              <div class="text-xs text-emerald-600 mt-0.5"><span id="historyCount">0</span> hóa đơn</div>
+            </div>
+            <div id="totalRevenueDisplay" class="text-xl font-extrabold text-emerald-900">0đ</div>
+          </div>
+
+          <div id="historyList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+            <!-- Render động lịch sử bill -->
+          </div>
         </div>
       </div>
 
@@ -776,19 +822,20 @@
     const DEFAULT_ADMIN_PASSWORD = 'Admin1';
     // Không gắn cứng API Key trong mã nguồn để tránh GitHub công khai làm Google tự khóa Key (lỗi 403)
     const DEFAULT_GEMINI_API_KEY = '';
-    // Chuỗi model tối ưu theo chế độ: giảm thinkingLevel để phản hồi nhanh gấp 3-5 lần
+    // Chuỗi model tối ưu theo chế độ: ưu tiên model nhanh & ổn định nhất kèm timeout phù hợp cho ảnh OCR
     const GEMINI_MODE_CHAINS = {
       fast: [
-        { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal' },
-        { model: 'gemini-3.6-flash', thinkingLevel: 'minimal' },
-        { model: 'gemini-3.8-flash', thinkingLevel: 'low' },
-        { model: 'gemini-3-flash-preview', thinkingLevel: 'low' }
+        { model: 'gemini-3.5-flash-lite', thinkingLevel: 'MINIMAL', timeoutMs: 22000 },
+        { model: 'gemini-3.1-flash-lite', thinkingLevel: 'MINIMAL', timeoutMs: 22000 },
+        { model: 'gemini-helium', thinkingLevel: 'MINIMAL', timeoutMs: 28000 },
+        { model: 'gemini-3.8-flash', thinkingLevel: 'LOW', timeoutMs: 30000 },
+        { model: 'gemini-3-flash-preview', thinkingLevel: 'MINIMAL', timeoutMs: 35000 }
       ],
       accurate: [
-        { model: 'gemini-3.8-flash', thinkingLevel: 'low' },
-        { model: 'gemini-3.6-flash', thinkingLevel: 'low' },
-        { model: 'gemini-3.5-flash-lite', thinkingLevel: 'low' },
-        { model: 'gemini-3-flash-preview', thinkingLevel: 'low' }
+        { model: 'gemini-helium', thinkingLevel: 'LOW', timeoutMs: 30000 },
+        { model: 'gemini-3.8-flash', thinkingLevel: 'LOW', timeoutMs: 32000 },
+        { model: 'gemini-3.5-flash-lite', thinkingLevel: 'LOW', timeoutMs: 25000 },
+        { model: 'gemini-3-flash-preview', thinkingLevel: 'LOW', timeoutMs: 38000 }
       ]
     };
 
@@ -834,6 +881,7 @@
     let lastAiUnclearNotes = [];
     let lastAiUnknownItems = [];
     let checkoutSubtotal = 0;
+    let showCocPriceInAiCard = false;
 
     // ==========================================
     // 2.5. HỆ THỐNG MẬT KHẨU & GHI NHỚ THIẾT BỊ
@@ -1644,21 +1692,50 @@
 
     function extractGeminiJsonText(result) {
       const parts = result?.candidates?.[0]?.content?.parts || [];
-      // Ưu tiên lấy phần kết quả thực (bỏ qua thought part của Gemini 3 nếu có)
+      // Ưu tiên lấy phần kết quả thực (bỏ qua thought part của Gemini 3+ nếu có)
       const answerPart = parts.find(p => !p.thought && typeof p.text === 'string' && p.text.trim().length > 0)
         || parts.slice().reverse().find(p => typeof p.text === 'string' && p.text.trim().length > 0);
       if (!answerPart || !answerPart.text) return '';
-      return answerPart.text
+      let cleaned = answerPart.text
         .trim()
         .replace(/^```json\s*/i, '')
         .replace(/^```\s*/i, '')
         .replace(/\s*```$/i, '')
         .trim();
+      // Cắt đúng khối JSON nếu model có kèm chữ dẫn ở đầu/cuối
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      return cleaned;
+    }
+
+    // Ưu tiên đưa model vừa chạy thành công gần nhất lên đầu danh sách để lần quét sau nhanh hơn
+    function getOrderedModelChain(mode) {
+      const baseChain = GEMINI_MODE_CHAINS[mode] || GEMINI_MODE_CHAINS.fast;
+      try {
+        const preferred = localStorage.getItem(`qcd_preferred_model_${mode}`);
+        if (preferred) {
+          const idx = baseChain.findIndex(item => item.model === preferred);
+          if (idx > 0) {
+            return [baseChain[idx], ...baseChain.slice(0, idx), ...baseChain.slice(idx + 1)];
+          }
+        }
+      } catch (e) {}
+      return baseChain;
+    }
+
+    function savePreferredModel(mode, modelName) {
+      try {
+        localStorage.setItem(`qcd_preferred_model_${mode}`, modelName);
+      } catch (e) {}
     }
 
     function goToApiKeySettings() {
       closeAiAlert();
       switchTab('settings');
+      toggleSettingsSection('apikey', true);
       setTimeout(() => {
         const card = document.getElementById('apiKeyCard');
         const input = document.getElementById('geminiApiKeyInput');
@@ -1711,18 +1788,22 @@
 
         const systemPrompt = `Đọc hóa đơn viết tay Quán Cây Đề.
 Quy tắc:
-- Mỗi món tách riêng từng số hạng cộng dồn (VD 3+4+4 -> tokens:[3,4,4]). Không cần tự cộng tổng, chỉ tách chính xác từng số hạng.
+- Mỗi món tách riêng từng số hạng cộng dồn kèm số thứ tự dòng viết trên giấy (line: 1, 2, 3... tính từ trên xuống cho riêng món đó). Ví dụ món Cốc viết 3 hàng trên giấy kẻ ngang:
+  + Hàng 1: 2+2+2+4 -> các số này có line=1
+  + Hàng 2: +2+2+3+2+2 -> các số này có line=2
+  + Hàng 3: +3+1+4+2+3 -> các số này có line=3
+  QUAN TRỌNG: Bắt buộc giữ đúng ngắt dòng và thứ tự các con số theo từng hàng giấy thực tế để thu ngân soát theo hàng. Không cần tự cộng tổng, chỉ tách chính xác từng số hạng.
 - Số rõ: confident=true. Số gạch xóa/viết đè/mờ nhầm lẫn: confident=false và ghi ngắn gọn vào unclearNotes.
 - Khớp menuId theo bảng sau (định dạng id|tên|viết tắt). Món không có trong bảng đưa vào unknownItems:
 ${compactMenu}`;
 
-        // Schema tối giản để giảm ~40% output token, JS tự cộng tổng chính xác 100%
+        // Tăng maxOutputTokens lên 4096 để token suy luận không làm cắt cụt chuỗi JSON kết quả
         const basePayload = {
           contents: [
             {
               role: "user",
               parts: [
-                { text: "Đọc ảnh bill này và trả JSON." },
+                { text: "Đọc ảnh bill này, giữ đúng số dòng (line) của từng con số trên giấy và trả JSON." },
                 { inlineData: { mimeType, data: base64Data } }
               ]
             }
@@ -1731,7 +1812,7 @@ ${compactMenu}`;
             parts: [{ text: systemPrompt }]
           },
           generationConfig: {
-            maxOutputTokens: 1024,
+            maxOutputTokens: 4096,
             responseMimeType: "application/json",
             responseSchema: {
               type: "OBJECT",
@@ -1748,9 +1829,10 @@ ${compactMenu}`;
                           type: "OBJECT",
                           properties: {
                             value: { type: "NUMBER" },
-                            confident: { type: "BOOLEAN" }
+                            confident: { type: "BOOLEAN" },
+                            line: { type: "NUMBER" }
                           },
-                          required: ["value", "confident"]
+                          required: ["value", "confident", "line"]
                         }
                       }
                     },
@@ -1778,33 +1860,50 @@ ${compactMenu}`;
           }
         };
 
-        const chain = GEMINI_MODE_CHAINS[aiScanMode] || GEMINI_MODE_CHAINS.fast;
-        const perModelTimeout = aiScanMode === 'fast' ? 15000 : 22000;
+        const chain = getOrderedModelChain(aiScanMode);
         let parsedData = null;
         let usedModel = '';
         let lastErrorMsg = '';
         let isKeyError = false;
+        const attemptLogs = [];
 
         for (let i = 0; i < chain.length; i++) {
           if (userSignal.aborted) return;
-          const { model: modelName, thinkingLevel } = chain[i];
-          setAiLoadingStatus(`Bước 2/2: ${aiScanMode === 'fast' ? '⚡ Siêu nhanh' : '🎯 Đọc kỹ'} (${modelName})...`);
+          const { model: modelName, thinkingLevel, timeoutMs } = chain[i];
+          const modelTimeout = timeoutMs || (aiScanMode === 'fast' ? 24000 : 32000);
+          setAiLoadingStatus(`Bước 2/2 (${i + 1}/${chain.length}): ${aiScanMode === 'fast' ? '⚡ Siêu nhanh' : '🎯 Đọc kỹ'} • ${modelName}...`);
 
-          const payloadForModel = {
+          const buildPayload = (useThinking) => ({
             ...basePayload,
             generationConfig: {
               ...basePayload.generationConfig,
-              ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {})
+              ...(useThinking && thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {})
             }
-          };
+          });
 
           const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
           try {
-            const response = await fetchWithTimeout(apiUrl, {
+            let response = await fetchWithTimeout(apiUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payloadForModel)
-            }, perModelTimeout, userSignal);
+              body: JSON.stringify(buildPayload(true))
+            }, modelTimeout, userSignal);
+
+            // Nếu model trả lỗi 400 do tham số thinkingConfig, tự động thử lại 1 lần không kèm thinkingConfig
+            if (response.status === 400) {
+              let err400 = '';
+              try {
+                const j400 = await response.clone().json();
+                err400 = j400?.error?.message || '';
+              } catch (e) {}
+              if (/thinking/i.test(err400) && !/api[\s_-]*key/i.test(err400)) {
+                response = await fetchWithTimeout(apiUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(buildPayload(false))
+                }, modelTimeout, userSignal);
+              }
+            }
 
             if (!response.ok) {
               let errDetail = '';
@@ -1819,17 +1918,23 @@ ${compactMenu}`;
               if (isAuthFailure) {
                 isKeyError = true;
                 lastErrorMsg = `Mã lỗi ${response.status}${errDetail ? ': ' + errDetail : ''}`;
+                attemptLogs.push(`${modelName}: ${lastErrorMsg}`);
                 break;
               }
 
-              lastErrorMsg = `Model ${modelName} báo lỗi ${response.status}${errDetail ? ' (' + errDetail + ')' : ''}`;
+              lastErrorMsg = `HTTP ${response.status}${errDetail ? ' (' + errDetail + ')' : ''}`;
+              attemptLogs.push(`${modelName}: ${lastErrorMsg}`);
               continue;
             }
 
             const result = await response.json();
+            const finishReason = result?.candidates?.[0]?.finishReason;
             const textResponse = extractGeminiJsonText(result);
             if (!textResponse) {
-              lastErrorMsg = `Model ${modelName} không trả về nội dung JSON.`;
+              lastErrorMsg = finishReason === 'MAX_TOKENS'
+                ? 'Hết giới hạn token trước khi trả kết quả'
+                : 'Không trả về nội dung JSON';
+              attemptLogs.push(`${modelName}: ${lastErrorMsg}`);
               continue;
             }
 
@@ -1839,29 +1944,43 @@ ${compactMenu}`;
           } catch (attemptErr) {
             if (userSignal.aborted || attemptErr.name === 'AbortError') return;
             lastErrorMsg = attemptErr.code === 'TIMEOUT'
-              ? `Model ${modelName} phản hồi quá chậm`
+              ? `Phản hồi quá chậm (>${Math.round(modelTimeout / 1000)}s)`
               : (attemptErr.message || 'Lỗi mạng không xác định');
+            attemptLogs.push(`${modelName}: ${lastErrorMsg}`);
           }
         }
 
         if (userSignal.aborted) return;
 
         if (!parsedData) {
-          throw Object.assign(new Error(lastErrorMsg || 'Không thể kết nối máy chủ AI.'), { isKeyError });
+          throw Object.assign(
+            new Error(lastErrorMsg || 'Không thể kết nối máy chủ AI.'),
+            { isKeyError, attemptLogs }
+          );
         }
 
+        savePreferredModel(aiScanMode, usedModel);
         const elapsedSec = ((performance.now() - scanStartTime) / 1000).toFixed(1);
         applyAiScanResult(parsedData);
         showToast(`⚡ Quét xong trong ${elapsedSec}s (${usedModel})`);
       } catch (err) {
         if (err?.name === 'AbortError' || userSignal.aborted) return;
-        console.error('AI OCR Error:', err);
+        console.warn('AI OCR attempts failed:', err.attemptLogs || err.message);
+        const detailsHtml = Array.isArray(err.attemptLogs) && err.attemptLogs.length > 0
+          ? `<details class="mt-1.5 bg-white/70 rounded-lg px-2.5 py-1.5 border border-rose-200/80 text-[11px] text-rose-800">
+               <summary class="cursor-pointer font-bold">Xem chi tiết kỹ thuật (${err.attemptLogs.length} lượt thử)</summary>
+               <ul class="list-disc pl-4 mt-1 space-y-0.5 break-words">
+                 ${err.attemptLogs.map(l => `<li>${l}</li>`).join('')}
+               </ul>
+             </details>`
+          : '';
         const hintHtml = err.isKeyError
           ? `<p class="font-semibold text-rose-800">API Key hiện tại không hợp lệ hoặc đã bị Google khóa (403). Hãy tạo Key mới tại <b>aistudio.google.com/apikey</b> và cập nhật lại trong tab <b>QR & Cloud</b>.</p>
              <button onclick="goToApiKeySettings()" class="mt-1.5 bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 btn-press">
                <i class="fa-solid fa-key"></i> Đổi Gemini API Key ngay
              </button>`
-          : `<p>Hãy kiểm tra lại kết nối 4G/Wi-Fi, thử chụp lại ảnh rõ hơn hoặc vào tab <b>QR & Cloud</b> bấm <b>Kiểm tra</b> API Key nhé.</p>
+          : `<p>Máy chủ AI đang bận hoặc kết nối mạng chậm. Bạn hãy thử bấm chụp lại, chuyển sang chế độ <b>⚡ Siêu nhanh</b>, hoặc vào tab <b>QR & Cloud</b> bấm <b>Kiểm tra</b> API Key nhé.</p>
+             ${detailsHtml}
              <button onclick="goToApiKeySettings()" class="mt-1.5 bg-slate-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 btn-press">
                <i class="fa-solid fa-wrench"></i> Kiểm tra cấu hình AI
              </button>`;
@@ -1956,6 +2075,7 @@ ${compactMenu}`;
     function applyAiScanResult(data) {
       activeTables[currentTable] = {};
       const cart = activeTables[currentTable];
+      showCocPriceInAiCard = false;
 
       lastAiMatchedItems = Array.isArray(data.matchedItems) ? data.matchedItems : [];
       lastAiUnclearNotes = Array.isArray(data.unclearNotes) ? data.unclearNotes : [];
@@ -1964,6 +2084,12 @@ ${compactMenu}`;
       lastAiMatchedItems.forEach(m => {
         const menuObj = menuItems.find(item => item.id === m.menuId);
         if (Array.isArray(m.tokens) && m.tokens.length > 0) {
+          m.tokens = m.tokens.map(t => ({
+            ...t,
+            value: Number(t.value) || 0,
+            confident: t.confident !== false,
+            line: Math.max(1, Math.round(Number(t.line) || 1))
+          }));
           m.quantity = m.tokens.reduce((sum, t) => sum + (Number(t.value) || 0), 0);
           m.isUncertain = m.tokens.some(t => !t.confident);
           m.rawText = m.tokens.map(t => t.value).join('+');
@@ -2003,23 +2129,87 @@ ${compactMenu}`;
 
         const hasUncertainToken = m.isUncertain || (Array.isArray(m.tokens) && m.tokens.some(t => !t.confident));
 
+        const renderTokenBtn = (tok, tokIdx, compact = false) => {
+          const padCls = compact ? 'px-1.5 py-0.5 text-sm' : 'px-2 py-0.5';
+          if (!tok.confident) {
+            return `<button onclick="editAiToken(${itemIdx}, ${tokIdx})" title="Số chưa rõ - Chạm để sửa lại" class="inline-flex items-center gap-0.5 text-red-600 font-extrabold bg-red-100 border border-red-400 ${padCls} rounded-lg underline decoration-wavy shadow-2xs btn-press">
+              <span>${tok.value}</span><span class="text-[10px] font-black">?</span>
+            </button>`;
+          }
+          return `<button onclick="editAiToken(${itemIdx}, ${tokIdx})" title="Chạm để sửa số này" class="inline-flex items-center text-slate-800 font-bold bg-white/90 border border-slate-200 ${padCls} rounded-lg hover:border-emerald-500 btn-press">
+            ${tok.value}
+          </button>`;
+        };
+
         const tokensHtml = (Array.isArray(m.tokens) && m.tokens.length > 0)
-          ? m.tokens.map((tok, tokIdx) => {
-              if (!tok.confident) {
-                return `<button onclick="editAiToken(${itemIdx}, ${tokIdx})" title="Số chưa rõ - Chạm để sửa lại" class="inline-flex items-center gap-0.5 text-red-600 font-extrabold bg-red-100 border border-red-400 px-2 py-0.5 rounded-lg underline decoration-wavy shadow-2xs btn-press">
-                  <span>${tok.value}</span><span class="text-[10px] font-black">?</span>
-                </button>`;
-              }
-              return `<button onclick="editAiToken(${itemIdx}, ${tokIdx})" title="Chạm để sửa số này" class="inline-flex items-center text-slate-800 font-bold bg-white/90 border border-slate-200 px-2 py-0.5 rounded-lg hover:border-emerald-500 btn-press">
-                ${tok.value}
-              </button>`;
-            }).join('<span class="text-slate-400 font-bold mx-0.5">+</span>')
+          ? m.tokens.map((tok, tokIdx) => renderTokenBtn(tok, tokIdx, false)).join('<span class="text-slate-400 font-bold mx-0.5">+</span>')
           : `<span class="${hasUncertainToken ? 'text-red-600 font-extrabold bg-red-100 px-1.5 py-0.5 rounded' : 'text-slate-600 font-semibold'}">${m.rawText || m.quantity}</span>`;
 
         if (menuObj.id === 'coc') {
           const totalColorClass = hasUncertainToken
             ? 'text-red-600 bg-red-50 border-red-300'
             : 'text-emerald-900 bg-amber-300 border-amber-400';
+
+          // Nhóm các số hạng của Cốc theo từng hàng giống hệt trên bill giấy
+          const cocTotalMoney = (Number(m.quantity) || 0) * (Number(menuObj.price) || 0);
+          let cocLinesHtml = '';
+          if (Array.isArray(m.tokens) && m.tokens.length > 0) {
+            const lineMap = new Map();
+            m.tokens.forEach((tok, tokIdx) => {
+              const ln = Math.max(1, Math.round(Number(tok.line) || 1));
+              if (!lineMap.has(ln)) lineMap.set(ln, []);
+              lineMap.get(ln).push({ tok, tokIdx });
+            });
+            const lineGroups = Array.from(lineMap.entries())
+              .sort((a, b) => a[0] - b[0])
+              .map(([lineNum, entries]) => ({ lineNum, entries }));
+
+            const rowsHtml = lineGroups.map((grp, grpIdx) => {
+              const rowTokensHtml = grp.entries
+                .map(e => renderTokenBtn(e.tok, e.tokIdx, true))
+                .join('<span class="text-slate-400 font-bold mx-0.5">+</span>');
+              const leadingPlus = grpIdx > 0
+                ? '<span class="text-slate-400 font-bold mr-1">+</span>'
+                : '';
+
+              return `
+                <div class="flex items-center gap-1.5 py-1.5 border-b border-slate-200/80 last:border-b-0">
+                  <span class="text-[10px] font-extrabold text-slate-500 bg-slate-200/80 px-1.5 py-0.5 rounded-md shrink-0 min-w-[26px] text-center">H${grpIdx + 1}</span>
+                  <div class="flex flex-wrap items-center gap-y-1 flex-1">
+                    ${leadingPlus}${rowTokensHtml}
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            cocLinesHtml = `
+              <div class="divide-y divide-slate-200/70">
+                ${rowsHtml}
+              </div>
+              <div class="mt-1.5 pt-1.5 border-t border-dashed border-slate-300 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-500 shrink-0">Tổng cộng (${lineGroups.length} hàng):</span>
+                <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                  <button type="button" onclick="toggleCocAiPrice()" title="Chạm để xem/ẩn tiền cốc" class="inline-flex items-center gap-1 text-base font-black ${hasUncertainToken ? 'text-red-600' : 'text-emerald-800'} hover:opacity-80 btn-press transition cursor-pointer">
+                    <span>= ${m.quantity} cốc</span>
+                    <i id="cocPriceToggleIcon" class="fa-solid fa-chevron-right text-[10px] opacity-60 transition-transform ${showCocPriceInAiCard ? 'rotate-90' : ''}"></i>
+                  </button>
+                  <span id="cocAiPriceBadge" class="${showCocPriceInAiCard ? '' : 'hidden'} text-xs font-extrabold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-lg">${formatVND(cocTotalMoney)}</span>
+                </div>
+              </div>
+            `;
+          } else {
+            cocLinesHtml = `
+              <div class="flex flex-wrap items-center gap-y-1.5 text-base">
+                ${tokensHtml}
+                <span class="text-slate-400 font-bold mx-1.5">=</span>
+                <button type="button" onclick="toggleCocAiPrice()" title="Chạm để xem/ẩn tiền cốc" class="inline-flex items-center gap-1 text-lg font-black ${hasUncertainToken ? 'text-red-600' : 'text-emerald-800'} hover:opacity-80 btn-press transition cursor-pointer">
+                  <span>${m.quantity} cốc</span>
+                  <i id="cocPriceToggleIcon" class="fa-solid fa-chevron-right text-[10px] opacity-60 transition-transform ${showCocPriceInAiCard ? 'rotate-90' : ''}"></i>
+                </button>
+                <span id="cocAiPriceBadge" class="${showCocPriceInAiCard ? '' : 'hidden'} ml-1.5 text-xs font-extrabold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-lg">${formatVND(cocTotalMoney)}</span>
+              </div>
+            `;
+          }
 
           cocCardHtml = `
             <div class="my-2 rounded-2xl p-3.5 bg-white border-2 ${hasUncertainToken ? 'border-red-400 shadow-red-100' : 'border-emerald-600 shadow-emerald-100'} shadow-md space-y-2.5">
@@ -2038,16 +2228,12 @@ ${compactMenu}`;
                   <span class="text-xs font-extrabold uppercase ml-1">CỐC</span>
                 </div>
               </div>
-              <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-[11px] font-bold text-slate-500">Chi tiết lượt gọi (chạm số để sửa):</span>
+              <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-200/80">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-bold text-slate-500">Soát theo từng hàng (chạm số để sửa):</span>
                   ${hasUncertainToken ? '<span class="text-[10px] font-extrabold text-red-600 bg-red-100 px-2 py-0.5 rounded-full animate-pulse">⚠️ Có số đỏ chưa rõ</span>' : ''}
                 </div>
-                <div class="flex flex-wrap items-center gap-y-1.5 text-base">
-                  ${tokensHtml}
-                  <span class="text-slate-400 font-bold mx-1.5">=</span>
-                  <span class="text-lg font-black ${hasUncertainToken ? 'text-red-600' : 'text-emerald-800'}">${m.quantity}</span>
-                </div>
+                ${cocLinesHtml}
               </div>
             </div>
           `;
@@ -2108,12 +2294,13 @@ ${compactMenu}`;
       const item = lastAiMatchedItems[itemIdx];
       if (!item || !item.tokens || !item.tokens[tokIdx]) return;
       const menuObj = menuItems.find(m => m.id === item.menuId);
+      const lineLabel = item.tokens[tokIdx].line ? `Hàng ${item.tokens[tokIdx].line} • ` : '';
 
       editingTokenRef = { itemIdx, tokIdx };
       activeQtyItemId = null;
 
       document.getElementById('qtyModalItemName').textContent = `Sửa số lượt: ${menuObj ? menuObj.name : 'Món'}`;
-      document.getElementById('qtyModalItemUnit').textContent = `Con số AI đọc được: ${item.tokens[tokIdx].value} (Nhập số đúng trên giấy)`;
+      document.getElementById('qtyModalItemUnit').textContent = `${lineLabel}AI đọc được: ${item.tokens[tokIdx].value} (Nhập số đúng trên giấy)`;
 
       const input = document.getElementById('qtyDirectInput');
       input.value = item.tokens[tokIdx].value;
@@ -2144,6 +2331,14 @@ ${compactMenu}`;
 
     function closeAiAlert() {
       document.getElementById('aiAlertBox').classList.add('hidden');
+    }
+
+    function toggleCocAiPrice() {
+      showCocPriceInAiCard = !showCocPriceInAiCard;
+      const badge = document.getElementById('cocAiPriceBadge');
+      const icon = document.getElementById('cocPriceToggleIcon');
+      if (badge) badge.classList.toggle('hidden', !showCocPriceInAiCard);
+      if (icon) icon.classList.toggle('rotate-90', showCocPriceInAiCard);
     }
 
     // BẢO VỆ MẬT KHẨU: Thêm nhanh món lạ từ kết quả quét ảnh AI
@@ -2415,6 +2610,11 @@ ${compactMenu}`;
     function goToBankSettings() {
       closeCheckoutModal();
       switchTab('settings');
+      toggleSettingsSection('bank', true);
+      setTimeout(() => {
+        const card = document.getElementById('bankCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
     }
 
     async function completeAndSaveOrder() {
@@ -2475,10 +2675,61 @@ ${compactMenu}`;
     // ==========================================
     // 9. TAB 3: CLOUD, VIETQR, API KEY & DOANH THU
     // ==========================================
+    const SETTINGS_SECTION_KEYS = ['cloud', 'security', 'bank', 'apikey', 'history'];
+
+    function toggleSettingsSection(sectionKey, forceOpen = null) {
+      const body = document.getElementById(`sec-body-${sectionKey}`);
+      const chevron = document.getElementById(`sec-chevron-${sectionKey}`);
+      if (!body || !chevron) return;
+
+      const shouldOpen = forceOpen === null ? body.classList.contains('hidden') : Boolean(forceOpen);
+      body.classList.toggle('hidden', !shouldOpen);
+      chevron.classList.toggle('open', shouldOpen);
+      updateToggleAllSettingsBtn();
+    }
+
+    function updateToggleAllSettingsBtn() {
+      const btn = document.getElementById('btnToggleAllSettings');
+      if (!btn) return;
+      const anyClosed = SETTINGS_SECTION_KEYS.some(key => {
+        const el = document.getElementById(`sec-body-${key}`);
+        return el && el.classList.contains('hidden');
+      });
+      btn.textContent = anyClosed ? 'Mở tất cả' : 'Thu gọn hết';
+    }
+
+    function toggleAllSettingsSections() {
+      const anyClosed = SETTINGS_SECTION_KEYS.some(key => {
+        const el = document.getElementById(`sec-body-${key}`);
+        return el && el.classList.contains('hidden');
+      });
+      SETTINGS_SECTION_KEYS.forEach(key => toggleSettingsSection(key, anyClosed));
+    }
+
     function populateBankForm() {
       document.getElementById('bankIdInput').value = bankSettings.bankId || '';
       document.getElementById('accountNoInput').value = bankSettings.accountNo || '';
       document.getElementById('accountNameInput').value = bankSettings.accountName || '';
+
+      const pill = document.getElementById('bankStatusPill');
+      const sub = document.getElementById('bankSummarySub');
+      if (bankSettings.bankId && bankSettings.accountNo) {
+        if (pill) {
+          pill.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+          pill.textContent = bankSettings.bankId;
+        }
+        if (sub) {
+          sub.textContent = `STK: ${bankSettings.accountNo}${bankSettings.accountName ? ' • ' + bankSettings.accountName : ''}`;
+        }
+      } else {
+        if (pill) {
+          pill.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+          pill.textContent = 'Chưa cài';
+        }
+        if (sub) {
+          sub.textContent = 'Chưa cài đặt số tài khoản';
+        }
+      }
     }
 
     // BẢO VỆ MẬT KHẨU: Đổi / Lưu tài khoản nhận VietQR
@@ -2494,6 +2745,7 @@ ${compactMenu}`;
         }
 
         bankSettings = { bankId, accountNo, accountName };
+        populateBankForm();
         await saveShopDocToCloud();
         showToast('Đã lưu & đồng bộ tài khoản VietQR!');
       });
@@ -2569,32 +2821,37 @@ ${compactMenu}`;
       try {
         let okModel = '';
         let lastErr = '';
-        const testChain = GEMINI_MODE_CHAINS.fast;
+        const testChain = getOrderedModelChain('fast');
         for (const { model: modelName, thinkingLevel } of testChain) {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(keyToTest)}`;
-          const res = await fetchWithTimeout(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: 'OK' }] }],
-              generationConfig: {
-                maxOutputTokens: 16,
-                ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {})
-              }
-            })
-          }, 12000);
-
-          if (res.ok) {
-            okModel = modelName;
-            break;
-          }
-          let msg = `HTTP ${res.status}`;
           try {
-            const j = await res.json();
-            if (j?.error?.message) msg += `: ${j.error.message}`;
-          } catch (e) {}
-          lastErr = msg;
-          if (res.status === 401 || res.status === 403 || (res.status === 400 && /api[\s_-]*key/i.test(msg))) break;
+            const res = await fetchWithTimeout(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: 'OK' }] }],
+                generationConfig: {
+                  maxOutputTokens: 64,
+                  ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {})
+                }
+              })
+            }, 15000);
+
+            if (res.ok) {
+              okModel = modelName;
+              savePreferredModel('fast', modelName);
+              break;
+            }
+            let msg = `HTTP ${res.status}`;
+            try {
+              const j = await res.json();
+              if (j?.error?.message) msg += `: ${j.error.message}`;
+            } catch (e) {}
+            lastErr = `${modelName} (${msg})`;
+            if (res.status === 401 || res.status === 403 || (res.status === 400 && /api[\s_-]*key/i.test(msg))) break;
+          } catch (modelErr) {
+            lastErr = `${modelName} (${modelErr.message})`;
+          }
         }
 
         if (okModel) {
@@ -2711,6 +2968,8 @@ ${compactMenu}`;
       countEl.textContent = filtered.length;
       const totalRev = filtered.reduce((sum, o) => sum + (o.total || 0), 0);
       revEl.textContent = formatVND(totalRev);
+      const histPill = document.getElementById('historySummaryPill');
+      if (histPill) histPill.textContent = formatVND(totalRev);
 
       if (filtered.length === 0) {
         listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Chưa có hóa đơn nào trong mục này.</p>`;
@@ -2826,9 +3085,10 @@ ${compactMenu}`;
     Object.assign(window, {
       switchTab, selectTable, setCategory, clearSearch, renderMenuItems, requestAddNewFromSearch,
       updateQty, openQtyModal, setQuickQty, confirmDirectQty, closeQtyModal,
-      confirmResetCart, handleBillImageUpload, setAiScanMode, abortAiScan, goToApiKeySettings, editAiToken, closeAiAlert, quickAddUnknown,
+      confirmResetCart, handleBillImageUpload, setAiScanMode, abortAiScan, goToApiKeySettings, editAiToken, closeAiAlert, toggleCocAiPrice, quickAddUnknown,
       renderPriceManageList, openItemModal, closeItemModal, saveMenuItem, deleteCurrentItem, resetDefaultMenu,
       openCheckoutModal, updateCheckoutTotals, closeCheckoutModal, goToBankSettings, completeAndSaveOrder,
+      toggleSettingsSection, toggleAllSettingsSections,
       saveBankSettings, saveApiKeySettings, testGeminiApiKey, toggleApiKeyVisibility, applyShopId,
       exportBackupJson, importBackupJson, setHistoryFilter, deleteSingleOrder, clearHistory, exportHistoryCsv,
       submitAdminPassword, closePasswordModal, togglePassVisibility, changeAdminPassword, lockCurrentDevice
@@ -2846,7 +3106,9 @@ ${compactMenu}`;
       loadLocalApiKey();
       loadAiScanMode();
       loadLocalActiveTables();
+      populateBankForm();
       updateAuthStatusUI();
+      updateToggleAllSettingsBtn();
       renderActiveTablesStrip();
       renderMenuItems();
       renderPriceManageList();
