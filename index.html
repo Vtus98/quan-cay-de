@@ -13,6 +13,8 @@
   <!-- Icon SVG nhúng sẵn (không cần tải file ngoài) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23065f46'/%3E%3Crect x='36' y='36' width='440' height='440' rx='88' fill='none' stroke='%23fbbf24' stroke-width='12' opacity='0.5'/%3E%3Cpath d='M138 156h196c16 0 28 12 28 28v172c0 16-12 28-28 28H138c-16 0-28-12-28-28V184c0-16 12-28 28-28z' fill='%23fbbf24'/%3E%3Cpath d='M362 206h38c26 0 46 20 46 46v44c0 26-20 46-46 46h-38v-36h34c8 0 14-6 14-14v-36c0-8-6-14-14-14h-34v-34z' fill='%23f59e0b'/%3E%3Cpath d='M154 156c0-34 28-58 62-58 18 0 35 8 46 20 10-8 24-12 38-12 28 0 48 20 48 50H154z' fill='%23ffffff'/%3E%3Crect x='176' y='214' width='24' height='126' rx='12' fill='%23064e3b' opacity='0.28'/%3E%3Crect x='232' y='214' width='24' height='126' rx='12' fill='%23064e3b' opacity='0.28'/%3E%3Crect x='288' y='214' width='24' height='126' rx='12' fill='%23064e3b' opacity='0.28'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='0' fill='%23065f46'/%3E%3Cpath d='M138 156h196c16 0 28 12 28 28v172c0 16-12 28-28 28H138c-16 0-28-12-28-28V184c0-16 12-28 28-28z' fill='%23fbbf24'/%3E%3Cpath d='M362 206h38c26 0 46 20 46 46v44c0 26-20 46-46 46h-38v-36h34c8 0 14-6 14-14v-36c0-8-6-14-14-14h-34v-34z' fill='%23f59e0b'/%3E%3Cpath d='M154 156c0-34 28-58 62-58 18 0 35 8 46 20 10-8 24-12 38-12 28 0 48 20 48 50H154z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <!-- Mở sẵn kết nối tới máy chủ Gemini AI để giảm độ trễ DNS/TLS khi bấm chụp -->
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -125,6 +127,22 @@
               <div class="text-sm">Quét ảnh Bill AI</div>
               <div class="text-[11px] font-semibold text-emerald-900/80">Nhận Diện & Cộng Bill</div>
             </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chọn nhanh chế độ tốc độ quét Bill AI -->
+      <div class="bg-white px-3 py-1.5 rounded-xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
+          <i class="fa-solid fa-gauge-high text-amber-500"></i>
+          <span>Tốc độ AI:</span>
+        </div>
+        <div class="inline-flex bg-slate-100 p-0.5 rounded-lg">
+          <button onclick="setAiScanMode('fast')" id="btnModeFast" class="px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-700 text-white shadow-2xs transition">
+            ⚡ Siêu nhanh
+          </button>
+          <button onclick="setAiScanMode('accurate')" id="btnModeAccurate" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-500 transition">
+            🎯 Đọc kỹ
           </button>
         </div>
       </div>
@@ -364,8 +382,8 @@
         </div>
       </div>
 
-      <!-- Card 4: Cài đặt Gemini API Key (Cloud Sync an toàn, không nhúng cứng trên GitHub) -->
-      <div id="apiKeySettingsCard" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+      <!-- Card 4: Cài đặt Gemini API Key (Đồng bộ Cloud, tránh bị khóa 403 trên GitHub) -->
+      <div id="apiKeyCard" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 gap-2">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base shrink-0">
@@ -373,15 +391,15 @@
             </div>
             <div>
               <h2 class="font-extrabold text-sm text-slate-800">Cấu hình AI đọc Bill (Cloud Sync)</h2>
-              <p class="text-[11px] text-slate-500">Lưu trên Cloud cho mọi máy, tránh bị Google khóa 403</p>
+              <p class="text-[11px] text-slate-500">Nhập 1 lần, tự đồng bộ mọi máy & tránh lỗi khóa 403</p>
             </div>
           </div>
-          <span id="apiKeyStatusPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0">Chưa có Key</span>
+          <span id="apiKeyStatusPill" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 shrink-0">Chưa có Key</span>
         </div>
 
         <div class="space-y-2.5">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key mới</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Gemini API Key</label>
             <div class="relative">
               <input type="password" id="geminiApiKeyInput" placeholder="Dán Key lấy tại aistudio.google.com/apikey" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-10 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
               <button type="button" onclick="toggleApiKeyVisibility()" class="text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 p-1" title="Hiện / Ẩn API Key">
@@ -389,20 +407,19 @@
               </button>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">
-              Tạo miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-bold underline">aistudio.google.com/apikey</a>. Không dán Key vào mã nguồn GitHub để tránh bị Google tự động khóa lỗi 403.
+              Lấy miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-emerald-700 font-bold underline">aistudio.google.com/apikey</a>. Không dán Key vào mã nguồn GitHub để tránh bị Google tự khóa.
             </p>
           </div>
 
-          <div id="apiKeyTestResult" class="hidden text-xs font-semibold rounded-xl px-3 py-2 border"></div>
-
-          <div class="flex gap-2">
-            <button onclick="saveApiKeySettings()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-xs py-2.5 rounded-xl shadow-sm btn-press transition">
+          <div class="grid grid-cols-12 gap-2">
+            <button onclick="saveApiKeySettings()" class="col-span-8 bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-xs py-2.5 rounded-xl shadow-sm btn-press transition">
               <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Lưu & Đồng bộ Key
             </button>
-            <button id="btnTestApiKey" onclick="testGeminiApiKey()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl btn-press transition shrink-0">
-              <i class="fa-solid fa-vial mr-1"></i> Kiểm tra
+            <button id="btnTestApiKey" onclick="testGeminiApiKey()" class="col-span-4 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm btn-press transition">
+              <i class="fa-solid fa-bolt mr-1"></i> Kiểm tra
             </button>
           </div>
+          <div id="apiKeyTestResult" class="hidden text-[11px] font-semibold rounded-xl px-3 py-2"></div>
         </div>
       </div>
 
@@ -688,10 +705,16 @@
   <!-- ========================================== -->
   <!-- MÀN HÌNH LOADING KHI AI ĐANG ĐỌC ẢNH BILL  -->
   <!-- ========================================== -->
-  <div id="aiLoadingOverlay" class="hidden fixed inset-0 bg-emerald-950/80 backdrop-blur-xs z-50 flex flex-col items-center justify-center p-6 text-center text-white">
+  <div id="aiLoadingOverlay" class="hidden fixed inset-0 bg-emerald-950/85 backdrop-blur-xs z-50 flex flex-col items-center justify-center p-6 text-center text-white">
     <div class="w-16 h-16 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-4"></div>
     <h3 class="font-extrabold text-lg text-amber-300">AI đang đọc hóa đơn viết tay...</h3>
-    <p class="text-xs text-emerald-100 mt-1.5 max-w-xs leading-relaxed">Đang bóc tách các phép cộng dồn (3+4+4...), chữ viết tắt (BĐa, Tlong) và đối chiếu bảng giá Quán Cây Đề mới nhất.</p>
+    <p id="aiLoadingStatus" class="text-xs font-bold text-white bg-emerald-900/90 border border-emerald-700 px-3 py-1.5 rounded-full mt-2">
+      Đang chuẩn bị ảnh hóa đơn...
+    </p>
+    <p class="text-xs text-emerald-100/90 mt-2 max-w-xs leading-relaxed">Đang bóc tách các phép cộng dồn (3+4+4...), chữ viết tắt (BĐa, Tlong) và đối chiếu bảng giá Quán Cây Đề mới nhất.</p>
+    <button onclick="abortAiScan()" class="mt-5 bg-white/15 hover:bg-rose-600 text-white border border-white/30 font-bold text-xs px-5 py-2.5 rounded-xl btn-press transition">
+      <i class="fa-solid fa-xmark mr-1"></i> Hủy quét
+    </button>
   </div>
 
   <!-- TOAST THÔNG BÁO NHANH (THAY THẾ ALERT) -->
@@ -748,15 +771,23 @@
     ];
 
     const DEFAULT_ADMIN_PASSWORD = 'Admin1';
-    // Không gắn cứng API Key trong mã nguồn vì GitHub công khai sẽ khiến Google tự động khóa Key (lỗi 403)
+    // Không gắn cứng API Key trong mã nguồn để tránh GitHub công khai làm Google tự khóa Key (lỗi 403)
     const DEFAULT_GEMINI_API_KEY = '';
-    // Danh sách model Gemini có tự động dự phòng
-    const GEMINI_MODELS = [
-      'gemini-3.8-flash',
-      'gemini-3-flash-preview',
-      'gemini-3.5-flash-lite',
-      'gemini-flash-latest'
-    ];
+    // Chuỗi model tối ưu theo chế độ: giảm thinkingLevel để phản hồi nhanh gấp 3-5 lần
+    const GEMINI_MODE_CHAINS = {
+      fast: [
+        { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal' },
+        { model: 'gemini-3.6-flash', thinkingLevel: 'minimal' },
+        { model: 'gemini-3.8-flash', thinkingLevel: 'low' },
+        { model: 'gemini-3-flash-preview', thinkingLevel: 'low' }
+      ],
+      accurate: [
+        { model: 'gemini-3.8-flash', thinkingLevel: 'low' },
+        { model: 'gemini-3.6-flash', thinkingLevel: 'low' },
+        { model: 'gemini-3.5-flash-lite', thinkingLevel: 'low' },
+        { model: 'gemini-3-flash-preview', thinkingLevel: 'low' }
+      ]
+    };
 
     // ==========================================
     // 2. TRẠNG THÁI TOÀN CỤC & FIREBASE
@@ -784,10 +815,14 @@
     let customApiKey = '';
     let currentCategory = 'all';
 
+    // Chế độ quét AI & bộ hủy request
+    let aiScanMode = 'fast';
+    let currentAiAbortController = null;
+
     // Dữ liệu bảo mật mật khẩu & ghi nhớ thiết bị
     let adminPassword = DEFAULT_ADMIN_PASSWORD;
     let passwordVersion = 1;
-    let memoryTrustedMap = {}; // Fallback nếu trình duyệt chặn localStorage
+    let memoryTrustedMap = {};
     let pendingAuthAction = null;
 
     // Biến tạm UI
@@ -820,9 +855,7 @@
           adminPassword = DEFAULT_ADMIN_PASSWORD;
           passwordVersion = 1;
         }
-      } catch (e) {
-        // Bỏ qua nếu môi trường không cho dùng localStorage
-      }
+      } catch (e) {}
     }
 
     function saveLocalPasswordCache() {
@@ -843,9 +876,7 @@
             return true;
           }
         }
-      } catch (e) {
-        // Fallback bộ nhớ tạm trong phiên
-      }
+      } catch (e) {}
       return memoryTrustedMap[shopId] === passwordVersion;
     }
 
@@ -980,7 +1011,7 @@
       adminPassword = newVal;
       passwordVersion = (Number(passwordVersion) || 1) + 1;
       saveLocalPasswordCache();
-      markDeviceTrusted(); // Tự động ghi nhớ luôn máy vừa đổi mật khẩu
+      markDeviceTrusted();
 
       currentInput.value = '';
       newInput.value = '';
@@ -990,7 +1021,6 @@
 
     // ==========================================
     // 3. KHỞI TẠO FIREBASE & ĐỒNG BỘ REALTIME
-    //    (Fallback an toàn trong sandbox preview)
     // ==========================================
     function setCloudStatus(state, detailMsg = '') {
       const dot = document.getElementById('cloudStatusDot');
@@ -1095,7 +1125,6 @@
           saveLocalPasswordCache();
           updateAuthStatusUI();
 
-          // Đồng bộ Gemini API Key từ Cloud về tất cả các máy chung Mã Quán
           if (typeof data.geminiApiKey === 'string') {
             customApiKey = data.geminiApiKey.trim();
             try {
@@ -1541,70 +1570,107 @@
     // ==========================================
     // 6. GEMINI AI ĐỌC HÓA ĐƠN VIẾT TAY TỪ ẢNH
     // ==========================================
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
-      let delay = 800;
-      for (let i = 0; i < maxRetries; i++) {
-        const res = await fetch(url, options);
-        if (res.ok) return res;
-        if (res.status === 429 || res.status >= 500) {
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-          continue;
-        }
-        return res;
-      }
-      return fetch(url, options);
+    function loadAiScanMode() {
+      try {
+        const saved = localStorage.getItem('qcd_ai_scan_mode');
+        if (saved === 'fast' || saved === 'accurate') aiScanMode = saved;
+      } catch (e) {}
+      updateAiScanModeUI();
     }
 
-    async function callGeminiWithFallback(apiKey, payload) {
-      let lastError = null;
-      const modelsToTry = apiKey
-        ? GEMINI_MODELS
-        : ['gemini-3-flash-preview', ...GEMINI_MODELS.filter(m => m !== 'gemini-3-flash-preview')];
+    function setAiScanMode(mode) {
+      if (mode !== 'fast' && mode !== 'accurate') return;
+      aiScanMode = mode;
+      try { localStorage.setItem('qcd_ai_scan_mode', mode); } catch (e) {}
+      updateAiScanModeUI();
+      showToast(mode === 'fast'
+        ? 'Đã bật chế độ ⚡ Siêu nhanh (nén gọn & giảm suy luận)'
+        : 'Đã bật chế độ 🎯 Đọc kỹ (ưu tiên bill chữ khó đọc)');
+    }
 
-      for (const model of modelsToTry) {
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetchWithBackoff(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+    function updateAiScanModeUI() {
+      const btnFast = document.getElementById('btnModeFast');
+      const btnAcc = document.getElementById('btnModeAccurate');
+      if (!btnFast || !btnAcc) return;
+      if (aiScanMode === 'fast') {
+        btnFast.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-700 text-white shadow-2xs transition';
+        btnAcc.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-500 transition';
+      } else {
+        btnAcc.className = 'px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-emerald-700 text-white shadow-2xs transition';
+        btnFast.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-500 transition';
+      }
+    }
 
-        if (response.ok) {
-          const data = await response.json();
-          return { data, model };
+    function setAiLoadingStatus(msg) {
+      const el = document.getElementById('aiLoadingStatus');
+      if (el) el.textContent = msg;
+    }
+
+    function abortAiScan() {
+      if (currentAiAbortController) {
+        currentAiAbortController.abort('user_cancelled');
+        currentAiAbortController = null;
+      }
+      document.getElementById('aiLoadingOverlay').classList.add('hidden');
+      showToast('Đã hủy quét ảnh hóa đơn');
+    }
+
+    // Fetch có giới hạn thời gian chờ rõ ràng để không bao giờ bị treo xoay mãi
+    async function fetchWithTimeout(url, options, timeoutMs = 18000, parentSignal = null) {
+      const controller = new AbortController();
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort('timeout');
+      }, timeoutMs);
+
+      const onParentAbort = () => controller.abort(parentSignal?.reason || 'user_cancelled');
+      if (parentSignal) {
+        if (parentSignal.aborted) {
+          clearTimeout(timer);
+          throw new DOMException('User cancelled', 'AbortError');
         }
-
-        let errMsg = '';
-        try {
-          const errJson = await response.json();
-          errMsg = errJson?.error?.message || '';
-        } catch (e) {}
-
-        // Nếu chưa nhập Key và môi trường bên ngoài (như GitHub Pages) yêu cầu phải có API Key
-        if (!apiKey && (response.status === 400 || response.status === 401 || response.status === 403)) {
-          const err = new Error('NO_API_KEY');
-          err.status = response.status;
-          throw err;
-        }
-
-        // Nếu lỗi 403 / 401 / 400 (sai hoặc bị khóa Key) thì dừng ngay và báo rõ
-        if (response.status === 403 || response.status === 401 || response.status === 400) {
-          const isLeaked = /leak|compromis|reported/i.test(errMsg);
-          const customMsg = isLeaked
-            ? 'API Key đã bị Google khóa (403 - Key từng bị lộ công khai). Hãy tạo Key mới tại aistudio.google.com/apikey và dán vào tab QR & Cloud!'
-            : `API Key không hợp lệ hoặc bị từ chối (${response.status}${errMsg ? ': ' + errMsg : ''}).`;
-          const err = new Error(customMsg);
-          err.status = response.status;
-          throw err;
-        }
-
-        // Lỗi 404 / 429 / 5xx -> thử chuyển sang model dự phòng tiếp theo
-        lastError = new Error(`Model ${model} lỗi (${response.status}${errMsg ? ': ' + errMsg : ''})`);
-        lastError.status = response.status;
+        parentSignal.addEventListener('abort', onParentAbort, { once: true });
       }
 
-      throw lastError || new Error('Không kết nối được máy chủ Gemini AI.');
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } catch (err) {
+        if (timedOut) {
+          const timeoutErr = new Error(`Quá thời gian phản hồi (${Math.round(timeoutMs / 1000)} giây)`);
+          timeoutErr.code = 'TIMEOUT';
+          throw timeoutErr;
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+        if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+      }
+    }
+
+    function extractGeminiJsonText(result) {
+      const parts = result?.candidates?.[0]?.content?.parts || [];
+      // Ưu tiên lấy phần kết quả thực (bỏ qua thought part của Gemini 3 nếu có)
+      const answerPart = parts.find(p => !p.thought && typeof p.text === 'string' && p.text.trim().length > 0)
+        || parts.slice().reverse().find(p => typeof p.text === 'string' && p.text.trim().length > 0);
+      if (!answerPart || !answerPart.text) return '';
+      return answerPart.text
+        .trim()
+        .replace(/^```json\s*/i, '')
+        .replace(/^```\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+    }
+
+    function goToApiKeySettings() {
+      closeAiAlert();
+      switchTab('settings');
+      setTimeout(() => {
+        const card = document.getElementById('apiKeyCard');
+        const input = document.getElementById('geminiApiKeyInput');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (input) input.focus();
+      }, 150);
     }
 
     async function handleBillImageUpload(event) {
@@ -1612,43 +1678,57 @@
       if (!file) return;
       event.target.value = '';
 
-      // Không chặn sớm nếu apiKey rỗng để môi trường Xem trước (Preview) vẫn tự chạy AI được
       const apiKey = (customApiKey || DEFAULT_GEMINI_API_KEY || '').trim();
+      if (!apiKey) {
+        showAiAlert('error', 'Chưa cài đặt Gemini API Key', `
+          <p>Bạn chưa nhập <b>Gemini API Key</b> để quét ảnh hóa đơn AI. Hãy tạo Key miễn phí rồi dán vào tab <b>QR & Cloud</b> (chỉ cần nhập 1 lần, tự đồng bộ cho tất cả các máy).</p>
+          <div class="flex flex-wrap gap-2 pt-1.5">
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 font-extrabold text-xs px-3 py-2 rounded-xl inline-flex items-center gap-1.5 btn-press">
+              <i class="fa-solid fa-up-right-from-square"></i> 1. Tạo Key miễn phí
+            </a>
+            <button onclick="goToApiKeySettings()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 btn-press">
+              <i class="fa-solid fa-key"></i> 2. Dán Key vào App
+            </button>
+          </div>
+        `);
+        return;
+      }
 
+      const scanStartTime = performance.now();
       const loadingEl = document.getElementById('aiLoadingOverlay');
       loadingEl.classList.remove('hidden');
+      setAiLoadingStatus('Bước 1/2: Đang nén ảnh tối ưu...');
+
+      if (currentAiAbortController) {
+        currentAiAbortController.abort('superseded');
+      }
+      currentAiAbortController = new AbortController();
+      const userSignal = currentAiAbortController.signal;
 
       try {
-        const base64Data = await fileToBase64(file);
-        const mimeType = file.type || 'image/jpeg';
+        // Nén gọn hơn ở chế độ Siêu nhanh (960px / 0.72) để tải lên 4G/Wi-Fi cực nhanh
+        const { base64: base64Data, mimeType } = await prepareImageForAi(file, aiScanMode);
+        if (userSignal.aborted) return;
 
-        const menuContext = menuItems.map(m => ({
-          id: m.id,
-          name: m.name,
-          unit: m.unit,
-          aliases: m.aliases || []
-        }));
+        // Rút gọn bảng menu dạng nén (id|tên|viết tắt) để giảm ~45% input token
+        const compactMenu = menuItems
+          .map(m => `${m.id}|${m.name}|${(m.aliases || []).join(',')}`)
+          .join('\n');
 
-        const systemPrompt = `Bạn là trợ lý thu ngân chuyên nghiệp của "Quán Cây Đề" (quán bia hơi & đồ nhậu bình dân Việt Nam).
-Nhiệm vụ của bạn là đọc ảnh hóa đơn viết tay bằng bút bi trên giấy kẻ ngang.
-Đặc điểm hóa đơn của quán:
-- Các món thường gọi thêm nhiều lượt sẽ được ghi phép cộng dồn qua nhiều dòng, ví dụ: "3+3+3+1" hoặc "3+4+4+1 + 4+4+1+2". Bạn PHẢI bóc tách từng con số hạng (tokens) và cộng chính xác.
-- Các từ viết tắt phổ biến: "Cốc" = Cốc bia, "BĐa" = Bánh đa, "Tlong" = Thuốc Thăng Long mềm.
-- Đối chiếu từng dòng món đọc được với danh sách menu JSON được cung cấp dưới đây để trả về đúng "menuId".
-- QUAN TRỌNG VỀ ĐỘ CHẮC CHẮN: Với MỖI con số trong phép cộng (mảng "tokens"), hãy đánh giá độ rõ nét:
-  + Nếu con số viết rõ ràng, không bị gạch xóa, không viết đè: đặt "confident": true.
-  + Nếu con số bị gạch xóa, viết đè lên nhau, mờ nhòe, mất nét, hoặc nhập nhèm dễ nhầm (ví dụ số 3 giống số 4, số 1 giống số 4, số 2 giống số 7...): BẮT BUỘC đặt "confident": false và giải thích ngắn gọn lý do vào "unclearNotes".
-- Nếu trên hóa đơn có món lạ không khớp với bất kỳ món nào trong menu được cung cấp, hãy đưa vào danh sách "unknownItems" kèm số lượng đọc được.
+        const systemPrompt = `Đọc hóa đơn viết tay Quán Cây Đề.
+Quy tắc:
+- Mỗi món tách riêng từng số hạng cộng dồn (VD 3+4+4 -> tokens:[3,4,4]). Không cần tự cộng tổng, chỉ tách chính xác từng số hạng.
+- Số rõ: confident=true. Số gạch xóa/viết đè/mờ nhầm lẫn: confident=false và ghi ngắn gọn vào unclearNotes.
+- Khớp menuId theo bảng sau (định dạng id|tên|viết tắt). Món không có trong bảng đưa vào unknownItems:
+${compactMenu}`;
 
-Danh sách Menu hiện tại của quán:
-${JSON.stringify(menuContext)}`;
-
-        const payload = {
+        // Schema tối giản để giảm ~40% output token, JS tự cộng tổng chính xác 100%
+        const basePayload = {
           contents: [
             {
               role: "user",
               parts: [
-                { text: "Hãy đọc chính xác từng mặt hàng, bóc tách từng con số cộng dồn kèm trạng thái rõ/mờ trong tờ hóa đơn viết tay này." },
+                { text: "Đọc ảnh bill này và trả JSON." },
                 { inlineData: { mimeType, data: base64Data } }
               ]
             }
@@ -1657,6 +1737,7 @@ ${JSON.stringify(menuContext)}`;
             parts: [{ text: systemPrompt }]
           },
           generationConfig: {
+            maxOutputTokens: 1024,
             responseMimeType: "application/json",
             responseSchema: {
               type: "OBJECT",
@@ -1667,7 +1748,6 @@ ${JSON.stringify(menuContext)}`;
                     type: "OBJECT",
                     properties: {
                       menuId: { type: "STRING" },
-                      rawText: { type: "STRING" },
                       tokens: {
                         type: "ARRAY",
                         items: {
@@ -1678,11 +1758,9 @@ ${JSON.stringify(menuContext)}`;
                           },
                           required: ["value", "confident"]
                         }
-                      },
-                      quantity: { type: "NUMBER" },
-                      isUncertain: { type: "BOOLEAN" }
+                      }
                     },
-                    required: ["menuId", "rawText", "tokens", "quantity", "isUncertain"]
+                    required: ["menuId", "tokens"]
                   }
                 },
                 unclearNotes: {
@@ -1706,85 +1784,178 @@ ${JSON.stringify(menuContext)}`;
           }
         };
 
-        const { data: result } = await callGeminiWithFallback(apiKey, payload);
-        const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!textResponse) {
-          throw new Error('AI không trả về dữ liệu hợp lệ.');
+        const chain = GEMINI_MODE_CHAINS[aiScanMode] || GEMINI_MODE_CHAINS.fast;
+        const perModelTimeout = aiScanMode === 'fast' ? 15000 : 22000;
+        let parsedData = null;
+        let usedModel = '';
+        let lastErrorMsg = '';
+        let isKeyError = false;
+
+        for (let i = 0; i < chain.length; i++) {
+          if (userSignal.aborted) return;
+          const { model: modelName, thinkingLevel } = chain[i];
+          setAiLoadingStatus(`Bước 2/2: ${aiScanMode === 'fast' ? '⚡ Siêu nhanh' : '🎯 Đọc kỹ'} (${modelName})...`);
+
+          const payloadForModel = {
+            ...basePayload,
+            generationConfig: {
+              ...basePayload.generationConfig,
+              ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {})
+            }
+          };
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          try {
+            const response = await fetchWithTimeout(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payloadForModel)
+            }, perModelTimeout, userSignal);
+
+            if (!response.ok) {
+              let errDetail = '';
+              try {
+                const errJson = await response.json();
+                errDetail = errJson?.error?.message || '';
+              } catch (e) {}
+
+              const isAuthFailure = response.status === 401 || response.status === 403 ||
+                (response.status === 400 && /api[\s_-]*key/i.test(errDetail));
+
+              if (isAuthFailure) {
+                isKeyError = true;
+                lastErrorMsg = `Mã lỗi ${response.status}${errDetail ? ': ' + errDetail : ''}`;
+                break;
+              }
+
+              lastErrorMsg = `Model ${modelName} báo lỗi ${response.status}${errDetail ? ' (' + errDetail + ')' : ''}`;
+              continue;
+            }
+
+            const result = await response.json();
+            const textResponse = extractGeminiJsonText(result);
+            if (!textResponse) {
+              lastErrorMsg = `Model ${modelName} không trả về nội dung JSON.`;
+              continue;
+            }
+
+            parsedData = JSON.parse(textResponse);
+            usedModel = modelName;
+            break;
+          } catch (attemptErr) {
+            if (userSignal.aborted || attemptErr.name === 'AbortError') return;
+            lastErrorMsg = attemptErr.code === 'TIMEOUT'
+              ? `Model ${modelName} phản hồi quá chậm`
+              : (attemptErr.message || 'Lỗi mạng không xác định');
+          }
         }
 
-        // Làm sạch chuỗi JSON đề phòng model bọc trong thẻ markdown
-        const cleanedJson = textResponse
-          .replace(/^```(?:json)?\s*/i, '')
-          .replace(/```\s*$/i, '')
-          .trim();
+        if (userSignal.aborted) return;
 
-        const parsedData = JSON.parse(cleanedJson);
+        if (!parsedData) {
+          throw Object.assign(new Error(lastErrorMsg || 'Không thể kết nối máy chủ AI.'), { isKeyError });
+        }
+
+        const elapsedSec = ((performance.now() - scanStartTime) / 1000).toFixed(1);
         applyAiScanResult(parsedData);
+        showToast(`⚡ Quét xong trong ${elapsedSec}s (${usedModel})`);
       } catch (err) {
+        if (err?.name === 'AbortError' || userSignal.aborted) return;
         console.error('AI OCR Error:', err);
-        if (err.message === 'NO_API_KEY') {
-          showAiAlert(
-            'error',
-            'Chưa cài đặt Gemini API Key',
-            `<p>Khi chạy độc lập trên web/GitHub Pages, bạn cần dán <b>Gemini API Key</b> mới 1 lần vào tab <b>QR & Cloud</b> (hệ thống sẽ tự động đồng bộ Key đó cho tất cả các điện thoại khác trong quán).</p>
-             <div class="flex flex-wrap gap-2 mt-2.5">
-               <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 text-xs font-extrabold px-3 py-2 rounded-xl btn-press inline-flex items-center gap-1">
-                 <i class="fa-solid fa-arrow-up-right-from-square"></i> 1. Tạo Key miễn phí
-               </a>
-               <button onclick="goToApiKeySettings()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl btn-press inline-flex items-center gap-1">
-                 <i class="fa-solid fa-key"></i> 2. Dán Key vào App
-               </button>
-             </div>`
-          );
-        } else {
-          showAiAlert(
-            'error',
-            'Không đọc được ảnh hóa đơn',
-            `<p>${err.message}</p>
-             <button onclick="goToApiKeySettings()" class="mt-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl btn-press">
-               <i class="fa-solid fa-key mr-1"></i> Mở cài đặt API Key
+        const hintHtml = err.isKeyError
+          ? `<p class="font-semibold text-rose-800">API Key hiện tại không hợp lệ hoặc đã bị Google khóa (403). Hãy tạo Key mới tại <b>aistudio.google.com/apikey</b> và cập nhật lại trong tab <b>QR & Cloud</b>.</p>
+             <button onclick="goToApiKeySettings()" class="mt-1.5 bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 btn-press">
+               <i class="fa-solid fa-key"></i> Đổi Gemini API Key ngay
              </button>`
-          );
-        }
+          : `<p>Hãy kiểm tra lại kết nối 4G/Wi-Fi, thử chụp lại ảnh rõ hơn hoặc vào tab <b>QR & Cloud</b> bấm <b>Kiểm tra</b> API Key nhé.</p>
+             <button onclick="goToApiKeySettings()" class="mt-1.5 bg-slate-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 btn-press">
+               <i class="fa-solid fa-wrench"></i> Kiểm tra cấu hình AI
+             </button>`;
+        showAiAlert('error', 'Không đọc được ảnh hóa đơn', `<p>${err.message}</p>${hintHtml}`);
       } finally {
+        currentAiAbortController = null;
         loadingEl.classList.add('hidden');
       }
     }
 
-    function fileToBase64(file) {
+    // Nén ảnh nhanh bằng ObjectURL + timeout 8s để tối ưu kích thước tải lên trên mạng di động
+    function prepareImageForAi(file, mode = 'fast') {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            const canvas = document.createElement('canvas');
-            const maxDim = 1280;
-            let width = img.width;
-            let height = img.height;
-
-            if (width > maxDim || height > maxDim) {
-              if (width > height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
-            }
-
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-            resolve(dataUrl.split(',')[1]);
-          };
-          img.onerror = () => resolve(e.target.result.split(',')[1]);
-          img.src = e.target.result;
+        let settled = false;
+        const done = (val, isErr = false) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(guardTimer);
+          if (isErr) reject(val);
+          else resolve(val);
         };
-        reader.onerror = (err) => reject(err);
-        reader.readAsDataURL(file);
+
+        const readRawFallback = () => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const raw = String(reader.result || '');
+            const base64 = raw.includes(',') ? raw.split(',')[1] : raw;
+            if (!base64) {
+              done(new Error('Không đọc được dữ liệu ảnh từ thiết bị.'), true);
+              return;
+            }
+            done({ base64, mimeType: file.type || 'image/jpeg' });
+          };
+          reader.onerror = () => done(new Error('Lỗi đọc file ảnh trên thiết bị.'), true);
+          reader.readAsDataURL(file);
+        };
+
+        const guardTimer = setTimeout(() => {
+          readRawFallback();
+        }, 8000);
+
+        try {
+          const objectUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              const maxDim = mode === 'fast' ? 960 : 1280;
+              const jpegQuality = mode === 'fast' ? 0.72 : 0.82;
+              let width = img.naturalWidth || img.width;
+              let height = img.naturalHeight || img.height;
+
+              if (width > maxDim || height > maxDim) {
+                if (width > height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              URL.revokeObjectURL(objectUrl);
+
+              const dataUrl = canvas.toDataURL('image/jpeg', jpegQuality);
+              const base64 = dataUrl.split(',')[1];
+              if (!base64) {
+                readRawFallback();
+                return;
+              }
+              done({ base64, mimeType: 'image/jpeg' });
+            } catch (canvasErr) {
+              URL.revokeObjectURL(objectUrl);
+              readRawFallback();
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            readRawFallback();
+          };
+          img.src = objectUrl;
+        } catch (e) {
+          readRawFallback();
+        }
       });
     }
 
@@ -1801,6 +1972,10 @@ ${JSON.stringify(menuContext)}`;
         if (Array.isArray(m.tokens) && m.tokens.length > 0) {
           m.quantity = m.tokens.reduce((sum, t) => sum + (Number(t.value) || 0), 0);
           m.isUncertain = m.tokens.some(t => !t.confident);
+          m.rawText = m.tokens.map(t => t.value).join('+');
+        } else {
+          m.quantity = Number(m.quantity) || 0;
+          m.isUncertain = Boolean(m.isUncertain);
         }
         if (menuObj && m.quantity > 0) {
           cart[menuObj.id] = (cart[menuObj.id] || 0) + m.quantity;
@@ -1820,7 +1995,7 @@ ${JSON.stringify(menuContext)}`;
       const hasUnknown = lastAiUnknownItems.length > 0;
 
       if (!hasMatched && !hasUnclearNotes && !hasUnknown) {
-        showAiAlert('error', 'Không nhận diện được món nào', '<p>Ảnh hơi mờ hoặc chưa có chữ viết. Bạn hãy thử chụp lại thẳng góc nhé!</p>');
+        showAiAlert('error', 'Không nhận diện được món nào', '<p>Ảnh hơi mờ hoặc chưa có chữ viết. Bạn hãy thử chụp lại thẳng góc hoặc chuyển sang chế độ <b>🎯 Đọc kỹ</b> nhé!</p>');
         return;
       }
 
@@ -1917,7 +2092,7 @@ ${JSON.stringify(menuContext)}`;
         warningHtml += `<div class="mt-2 pt-2 border-t border-rose-300/60">
           <div class="font-bold text-rose-800">🚨 Món lạ chưa có trong Bảng giá:</div>
           <ul class="list-disc pl-4 text-rose-800 mt-0.5 space-y-0.5">
-            ${lastAiUnknownItems.map(u => `<li><b>${u.name}</b> (SL: <span class="text-red-600 font-extrabold">${u.quantity}</span>) — <button onclick="quickAddUnknown('${u.name.replace(/'/g, "\\'")}')" class="underline font-bold">Thêm giá ngay</button></li>`).join('')}
+            ${lastAiUnknownItems.map(u => `<li><b>${u.name}</b> (SL: <span class="text-red-600 font-extrabold">${u.quantity}</span>) — <button onclick="quickAddUnknown('${String(u.name || '').replace(/'/g, "\\'")}')" class="underline font-bold">Thêm giá ngay</button></li>`).join('')}
           </ul>
         </div>`;
       }
@@ -2333,39 +2508,13 @@ ${JSON.stringify(menuContext)}`;
     function updateApiKeyStatusUI() {
       const pill = document.getElementById('apiKeyStatusPill');
       if (!pill) return;
-      const hasKey = Boolean((customApiKey || DEFAULT_GEMINI_API_KEY || '').trim());
-      if (hasKey) {
+      if ((customApiKey || DEFAULT_GEMINI_API_KEY || '').trim()) {
         pill.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
         pill.textContent = 'Đã cài Key';
       } else {
-        pill.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 shrink-0';
+        pill.className = 'text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 shrink-0';
         pill.textContent = 'Chưa có Key';
       }
-    }
-
-    function toggleApiKeyVisibility() {
-      const input = document.getElementById('geminiApiKeyInput');
-      const icon = document.getElementById('apiKeyEyeIcon');
-      if (!input || !icon) return;
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.className = 'fa-solid fa-eye-slash text-sm';
-      } else {
-        input.type = 'password';
-        icon.className = 'fa-solid fa-eye text-sm';
-      }
-      input.focus();
-    }
-
-    function goToApiKeySettings() {
-      closeAiAlert();
-      switchTab('settings');
-      setTimeout(() => {
-        const card = document.getElementById('apiKeySettingsCard');
-        const input = document.getElementById('geminiApiKeyInput');
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (input) input.focus();
-      }, 120);
     }
 
     function loadLocalApiKey() {
@@ -2380,11 +2529,21 @@ ${JSON.stringify(menuContext)}`;
       updateApiKeyStatusUI();
     }
 
-    async function saveApiKeySettings() {
-      const inputEl = document.getElementById('geminiApiKeyInput');
-      const keyVal = inputEl ? inputEl.value.trim() : '';
+    function toggleApiKeyVisibility() {
+      const input = document.getElementById('geminiApiKeyInput');
+      const icon = document.getElementById('apiKeyEyeIcon');
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash text-sm';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye text-sm';
+      }
+    }
 
-      customApiKey = keyVal;
+    async function saveApiKeySettings() {
+      customApiKey = document.getElementById('geminiApiKeyInput').value.trim();
       try {
         if (customApiKey) {
           localStorage.setItem('qcd_gemini_api_key', customApiKey);
@@ -2392,43 +2551,71 @@ ${JSON.stringify(menuContext)}`;
           localStorage.removeItem('qcd_gemini_api_key');
         }
       } catch (e) {}
-
       updateApiKeyStatusUI();
       await saveShopDocToCloud();
       showToast(customApiKey ? 'Đã lưu & đồng bộ Gemini API Key lên Cloud!' : 'Đã xóa Gemini API Key!');
     }
 
     async function testGeminiApiKey() {
-      const inputEl = document.getElementById('geminiApiKeyInput');
-      const keyToTest = (inputEl?.value || customApiKey || '').trim();
-      const resultBox = document.getElementById('apiKeyTestResult');
+      const keyToTest = document.getElementById('geminiApiKeyInput').value.trim() || customApiKey || DEFAULT_GEMINI_API_KEY;
+      const resultEl = document.getElementById('apiKeyTestResult');
       const btn = document.getElementById('btnTestApiKey');
 
       if (!keyToTest) {
-        resultBox.className = 'text-xs font-semibold rounded-xl px-3 py-2 border bg-amber-50 border-amber-300 text-amber-800';
-        resultBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Hãy dán Gemini API Key trước khi kiểm tra!';
-        resultBox.classList.remove('hidden');
+        resultEl.className = 'text-[11px] font-semibold rounded-xl px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200';
+        resultEl.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i>Vui lòng dán Gemini API Key trước khi kiểm tra.';
         return;
       }
 
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang thử...';
-      resultBox.classList.add('hidden');
+      resultEl.className = 'text-[11px] font-semibold rounded-xl px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200';
+      resultEl.innerHTML = '<i class="fa-solid fa-hourglass-half mr-1"></i>Đang kiểm tra kết nối Gemini AI...';
 
       try {
-        const { model } = await callGeminiWithFallback(keyToTest, {
-          contents: [{ role: 'user', parts: [{ text: 'Trả lời đúng 1 chữ: OK' }] }]
-        });
-        resultBox.className = 'text-xs font-semibold rounded-xl px-3 py-2 border bg-emerald-50 border-emerald-300 text-emerald-800';
-        resultBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Key hoạt động tốt! (Kết nối model: <b>${model}</b>). Hãy bấm <b>Lưu & Đồng bộ Key</b>.`;
-        resultBox.classList.remove('hidden');
+        let okModel = '';
+        let lastErr = '';
+        const testChain = GEMINI_MODE_CHAINS.fast;
+        for (const { model: modelName, thinkingLevel } of testChain) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(keyToTest)}`;
+          const res = await fetchWithTimeout(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: 'OK' }] }],
+              generationConfig: {
+                maxOutputTokens: 16,
+                ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {})
+              }
+            })
+          }, 12000);
+
+          if (res.ok) {
+            okModel = modelName;
+            break;
+          }
+          let msg = `HTTP ${res.status}`;
+          try {
+            const j = await res.json();
+            if (j?.error?.message) msg += `: ${j.error.message}`;
+          } catch (e) {}
+          lastErr = msg;
+          if (res.status === 401 || res.status === 403 || (res.status === 400 && /api[\s_-]*key/i.test(msg))) break;
+        }
+
+        if (okModel) {
+          resultEl.className = 'text-[11px] font-semibold rounded-xl px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
+          resultEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Key hoạt động tốt! (Model: <b>${okModel}</b>). Hãy bấm <b>Lưu & Đồng bộ Key</b>.`;
+        } else {
+          resultEl.className = 'text-[11px] font-semibold rounded-xl px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200';
+          resultEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Kiểm tra thất bại (${lastErr || 'Không rõ lỗi'}). Hãy tạo Key mới tại AI Studio.`;
+        }
       } catch (err) {
-        resultBox.className = 'text-xs font-semibold rounded-xl px-3 py-2 border bg-rose-50 border-rose-300 text-rose-700';
-        resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> ${err.message}`;
-        resultBox.classList.remove('hidden');
+        resultEl.className = 'text-[11px] font-semibold rounded-xl px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200';
+        resultEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Lỗi kết nối: ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-vial mr-1"></i> Kiểm tra';
+        btn.innerHTML = '<i class="fa-solid fa-bolt mr-1"></i> Kiểm tra';
       }
     }
 
@@ -2641,10 +2828,10 @@ ${JSON.stringify(menuContext)}`;
     Object.assign(window, {
       switchTab, selectTable, setCategory, clearSearch, renderMenuItems, requestAddNewFromSearch,
       updateQty, openQtyModal, setQuickQty, confirmDirectQty, closeQtyModal,
-      confirmResetCart, handleBillImageUpload, editAiToken, closeAiAlert, quickAddUnknown,
+      confirmResetCart, handleBillImageUpload, setAiScanMode, abortAiScan, goToApiKeySettings, editAiToken, closeAiAlert, quickAddUnknown,
       renderPriceManageList, openItemModal, closeItemModal, saveMenuItem, deleteCurrentItem, resetDefaultMenu,
       openCheckoutModal, updateCheckoutTotals, closeCheckoutModal, goToBankSettings, completeAndSaveOrder,
-      saveBankSettings, saveApiKeySettings, testGeminiApiKey, toggleApiKeyVisibility, goToApiKeySettings, applyShopId,
+      saveBankSettings, saveApiKeySettings, testGeminiApiKey, toggleApiKeyVisibility, applyShopId,
       exportBackupJson, importBackupJson, setHistoryFilter, deleteSingleOrder, clearHistory, exportHistoryCsv,
       submitAdminPassword, closePasswordModal, togglePassVisibility, changeAdminPassword, lockCurrentDevice
     });
@@ -2659,8 +2846,8 @@ ${JSON.stringify(menuContext)}`;
 
       loadLocalPasswordCache();
       loadLocalApiKey();
+      loadAiScanMode();
       updateAuthStatusUI();
-      updateApiKeyStatusUI();
       renderMenuItems();
       renderPriceManageList();
       renderHistory();
