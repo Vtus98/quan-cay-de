@@ -68,7 +68,10 @@
             <i class="fa-solid fa-beer-mug-empty"></i>
           </div>
           <div class="min-w-0">
-            <h1 class="font-extrabold text-lg leading-tight tracking-tight truncate">Quán Cây Đề</h1>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-lg leading-tight tracking-tight truncate">Quán Cây Đề</h1>
+              <span class="text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30 px-1.5 py-0.5 rounded-md shrink-0">v1.3.2</span>
+            </div>
             <!-- Trạng thái đồng bộ đám mây realtime -->
             <button onclick="switchTab('settings')" id="cloudStatusBadge" class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold bg-emerald-900/60 hover:bg-emerald-900 px-2 py-0.5 rounded-full text-emerald-100 transition">
               <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -147,11 +150,11 @@
         </div>
       </div>
 
-      <!-- Dải chip các bàn đang mở (đồng bộ realtime giữa các máy) -->
+      <!-- Dải chip các bàn đang mở (lưu riêng trên từng thiết bị) -->
       <div id="activeTablesStrip" class="hidden space-y-1">
         <div class="flex items-center justify-between px-0.5">
           <span class="text-[11px] font-bold uppercase text-slate-400 tracking-wider">
-            <i class="fa-solid fa-utensils mr-1 text-emerald-600"></i>Bàn đang có khách
+            <i class="fa-solid fa-utensils mr-1 text-emerald-600"></i>Bàn đang tính trên máy này
           </span>
           <span id="activeTablesCount" class="text-[11px] font-bold text-emerald-700">0 bàn</span>
         </div>
@@ -275,7 +278,7 @@
               Kết nối
             </button>
           </div>
-          <p class="text-[11px] text-slate-400">Các điện thoại nhập cùng <b>Mã Quán</b> sẽ tự động đồng bộ bảng giá, bàn đang mở và doanh thu theo thời gian thực.</p>
+          <p class="text-[11px] text-slate-400">Các điện thoại nhập cùng <b>Mã Quán</b> sẽ tự động đồng bộ <b>bảng giá, tài khoản VietQR, API Key và lịch sử doanh thu</b>. Bill đang tính tiền hoạt động <b>riêng biệt trên từng máy</b>.</p>
         </div>
 
         <!-- Sao lưu & Khôi phục JSON -->
@@ -802,7 +805,6 @@
     let isCloudConnected = false;
     let shopId = 'quan_cay_de';
     let unsubShop = null;
-    let unsubTables = null;
     let unsubOrders = null;
 
     // Dữ liệu ứng dụng
@@ -1097,7 +1099,6 @@
       const { doc, onSnapshot, collection } = firestoreMod;
 
       if (unsubShop) unsubShop();
-      if (unsubTables) unsubTables();
       if (unsubOrders) unsubOrders();
 
       setCloudStatus('syncing', `Đang kết nối phòng "${shopId}"...`);
@@ -1153,21 +1154,6 @@
         setCloudStatus('offline', 'Lỗi đồng bộ bảng giá - chuyển sang cục bộ');
       });
 
-      const tablesDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'shop_tables', shopId);
-      unsubTables = onSnapshot(tablesDocRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          activeTables = data.tables || {};
-        } else {
-          activeTables = {};
-        }
-        renderActiveTablesStrip();
-        renderMenuItems();
-        updateCartSummary();
-      }, (err) => {
-        console.warn('Tables snapshot error:', err);
-      });
-
       const ordersColRef = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
       unsubOrders = onSnapshot(ordersColRef, (snap) => {
         const list = [];
@@ -1209,19 +1195,27 @@
       }
     }
 
-    async function saveActiveTablesToCloud() {
-      if (!db || !currentUser || !firestoreMod) return;
+    // Lưu & nạp bàn đang tính tiền riêng biệt trên từng thiết bị (không đồng bộ lên Cloud)
+    function getLocalTablesKey() {
+      return `qcd_local_tables_${shopId}`;
+    }
+
+    function loadLocalActiveTables() {
       try {
-        const { doc, setDoc } = firestoreMod;
-        const tablesDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'shop_tables', shopId);
-        await setDoc(tablesDocRef, {
-          tables: activeTables,
-          updatedAt: Date.now(),
-          updatedBy: clientSessionId
-        });
-      } catch (err) {
-        console.warn('Save tables error:', err);
-      }
+        const raw = localStorage.getItem(getLocalTablesKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          activeTables = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+          return;
+        }
+      } catch (e) {}
+      activeTables = {};
+    }
+
+    function saveLocalActiveTables() {
+      try {
+        localStorage.setItem(getLocalTablesKey(), JSON.stringify(activeTables));
+      } catch (e) {}
     }
 
     // ==========================================
@@ -1442,7 +1436,7 @@
       renderMenuItems();
       renderActiveTablesStrip();
       updateCartSummary();
-      saveActiveTablesToCloud();
+      saveLocalActiveTables();
     }
 
     function openQtyModal(itemId) {
@@ -1489,7 +1483,7 @@
         renderActiveTablesStrip();
         updateCartSummary();
         renderAiAlertFromState();
-        saveActiveTablesToCloud();
+        saveLocalActiveTables();
         showToast('Đã cập nhật lại con số chính xác!');
         return;
       }
@@ -1507,7 +1501,7 @@
       renderMenuItems();
       renderActiveTablesStrip();
       updateCartSummary();
-      saveActiveTablesToCloud();
+      saveLocalActiveTables();
     }
 
     function closeQtyModal() {
@@ -1562,7 +1556,7 @@
         renderMenuItems();
         renderActiveTablesStrip();
         updateCartSummary();
-        saveActiveTablesToCloud();
+        saveLocalActiveTables();
         showToast(`Đã làm mới ${currentTable}!`);
       }
     }
@@ -1986,7 +1980,7 @@ ${compactMenu}`;
       renderActiveTablesStrip();
       updateCartSummary();
       renderAiAlertFromState();
-      saveActiveTablesToCloud();
+      saveLocalActiveTables();
     }
 
     function renderAiAlertFromState() {
@@ -2313,7 +2307,7 @@ ${compactMenu}`;
         renderMenuItems();
         updateCartSummary();
         await saveShopDocToCloud();
-        await saveActiveTablesToCloud();
+        saveLocalActiveTables();
         showToast('Đã xóa món khỏi bảng giá Cloud');
       });
     }
@@ -2468,7 +2462,7 @@ ${compactMenu}`;
       }
 
       delete activeTables[currentTable];
-      await saveActiveTablesToCloud();
+      saveLocalActiveTables();
 
       closeCheckoutModal();
       closeAiAlert();
@@ -2629,7 +2623,11 @@ ${compactMenu}`;
       document.getElementById('shopIdInput').value = shopId;
       loadLocalPasswordCache();
       loadLocalApiKey();
+      loadLocalActiveTables();
       updateAuthStatusUI();
+      renderActiveTablesStrip();
+      renderMenuItems();
+      updateCartSummary();
       if (db && currentUser) {
         subscribeToShopData();
         showToast(`Đã chuyển sang phòng: ${shopId}`);
@@ -2847,7 +2845,9 @@ ${compactMenu}`;
       loadLocalPasswordCache();
       loadLocalApiKey();
       loadAiScanMode();
+      loadLocalActiveTables();
       updateAuthStatusUI();
+      renderActiveTablesStrip();
       renderMenuItems();
       renderPriceManageList();
       renderHistory();
